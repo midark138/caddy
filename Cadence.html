@@ -1,0 +1,2988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#F3F1EB" id="meta-theme-color" />
+  <title>Cadence</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230D9488'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='white' stroke-width='6' stroke-dasharray='75 40'/%3E%3Ccircle cx='32' cy='32' r='6' fill='white'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230D9488'/%3E%3Ccircle cx='90' cy='90' r='50' fill='none' stroke='white' stroke-width='16' stroke-dasharray='210 110'/%3E%3Ccircle cx='90' cy='90' r='16' fill='white'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --outer-bg: #E6E3DB;
+      --bg: #F3F1EB;
+      --surface: #FFFFFF;
+      --surface-subtle: #EEEDE7;
+      --bar-bg: rgba(255, 255, 255, 0.88);
+      --border: #DFDCD2;
+      --border-strong: #C9C5B8;
+      --ink: #14161A;
+      --ink-muted: #5F6470;
+      --ink-faint: #9095A1;
+
+      --accent: #0D9488;
+      --accent-hover: #0F766E;
+      --accent-ink: #FFFFFF;
+      --accent-soft: #E6F7F5;
+      --done: #0D9488;
+      --done-soft: #E6F7F5;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --xp: #2563EB;
+      --xp-soft: #EFF6FF;
+      --shadow-card: 0 1px 2px rgba(20, 22, 26, 0.04), 0 4px 12px rgba(20, 22, 26, 0.035);
+    }
+
+    .dark {
+      --outer-bg: #050608;
+      --bg: #0C0E12;
+      --surface: #151820;
+      --surface-subtle: #1E222D;
+      --bar-bg: rgba(16, 19, 26, 0.88);
+      --border: #252A36;
+      --border-strong: #343B4C;
+      --ink: #F3F5F8;
+      --ink-muted: #98A1B3;
+      --ink-faint: #646E82;
+
+      --accent: #14B8A6;
+      --accent-hover: #2DD4BF;
+      --accent-ink: #071514;
+      --accent-soft: rgba(20, 184, 166, 0.16);
+      --done: #14B8A6;
+      --done-soft: rgba(20, 184, 166, 0.16);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --xp: #60A5FA;
+      --xp-soft: rgba(96, 165, 250, 0.16);
+      --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .theme-sage { --accent: #2F6F4E; --accent-hover: #24583D; --accent-ink: #FFFFFF; --accent-soft: #E8F4ED; --done: #2F6F4E; --done-soft: #E8F4ED; }
+    .dark.theme-sage { --accent: #4ADE80; --accent-hover: #22C55E; --accent-ink: #051A0D; --accent-soft: rgba(74, 222, 128, 0.14); --done: #4ADE80; --done-soft: rgba(74, 222, 128, 0.14); }
+    .theme-cobalt { --accent: #2563EB; --accent-hover: #1D4ED8; --accent-ink: #FFFFFF; --accent-soft: #EFF6FF; --done: #2563EB; --done-soft: #EFF6FF; }
+    .dark.theme-cobalt { --accent: #60A5FA; --accent-hover: #93C5FD; --accent-ink: #0A1424; --accent-soft: rgba(96, 165, 250, 0.14); --done: #60A5FA; --done-soft: rgba(96, 165, 250, 0.14); }
+    .theme-terracotta { --accent: #C2410C; --accent-hover: #9A3412; --accent-ink: #FFFFFF; --accent-soft: #FFF1EB; --done: #C2410C; --done-soft: #FFF1EB; }
+    .dark.theme-terracotta { --accent: #FB923C; --accent-hover: #FDBA74; --accent-ink: #1C0D05; --accent-soft: rgba(251, 146, 60, 0.14); --done: #FB923C; --done-soft: rgba(251, 146, 60, 0.14); }
+    .theme-plum { --accent: #7E22CE; --accent-hover: #6B21A8; --accent-ink: #FFFFFF; --accent-soft: #F6EEFC; --done: #7E22CE; --done-soft: #F6EEFC; }
+    .dark.theme-plum { --accent: #C084FC; --accent-hover: #D8B4FE; --accent-ink: #1A0A2A; --accent-soft: rgba(192, 132, 252, 0.14); --done: #C084FC; --done-soft: rgba(192, 132, 252, 0.14); }
+    .theme-aurora { --accent: #0891B2; --accent-hover: #0E7490; --accent-ink: #FFFFFF; --accent-soft: #ECFEFF; --done: #06B6D4; --done-soft: #ECFEFF; }
+    .dark.theme-aurora { --accent: #22D3EE; --accent-hover: #67E8F9; --accent-ink: #041920; --accent-soft: rgba(34, 211, 238, 0.15); --done: #22D3EE; --done-soft: rgba(34, 211, 238, 0.15); }
+    .theme-sunset { --accent: #E11D48; --accent-hover: #BE123C; --accent-ink: #FFFFFF; --accent-soft: #FFF1F2; --done: #F43F5E; --done-soft: #FFF1F2; }
+    .dark.theme-sunset { --accent: #FB7185; --accent-hover: #FDA4AF; --accent-ink: #24060D; --accent-soft: rgba(251, 113, 133, 0.15); --done: #FB7185; --done-soft: rgba(251, 113, 133, 0.15); }
+    .swipe-wrap { position: relative; overflow: hidden; border-radius: 1rem; }
+    .swipe-bg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-size: 12px; font-weight: 700; color: white; background: linear-gradient(90deg, var(--done) 0%, var(--done) 50%, #64748B 50%, #64748B 100%); }
+    .swipe-card { position: relative; z-index: 1; transition: transform 0.18s ease-out; touch-action: pan-y; }
+
+    * { -webkit-tap-highlight-color: transparent; }
+    h1, h2, h3, .font-display { font-family: "Bricolage Grotesque", system-ui, sans-serif; }
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      background-color: var(--outer-bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      background-color: var(--bg);
+      min-height: 100dvh;
+    }
+    @media (min-width: 500px) {
+      .app-shell {
+        box-shadow: 0 0 0 1px var(--border), 0 24px 64px rgba(0, 0, 0, 0.18);
+      }
+    }
+
+    .surface { background-color: var(--surface); border-color: var(--border); box-shadow: var(--shadow-card); }
+    .surface-flat { background-color: var(--surface); border-color: var(--border); }
+    .surface-subtle { background-color: var(--surface-subtle); }
+    .bar-glass { background-color: var(--bar-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-color: var(--border); }
+    .hairline { border-color: var(--border); }
+    .ink-muted { color: var(--ink-muted); }
+    .ink-faint { color: var(--ink-faint); }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.28);
+    }
+    .btn-primary:active { transform: scale(0.96); }
+
+    .accent-soft { background-color: var(--accent-soft); color: var(--accent); }
+    .accent-fill { background-color: var(--accent); }
+    .accent-text { color: var(--accent); }
+    .done-fill { background-color: var(--done); }
+    .done-text { color: var(--done); }
+    .done-soft { background-color: var(--done-soft); }
+    .amber-text { color: var(--amber); }
+    .amber-soft { background-color: var(--amber-soft); color: var(--amber); }
+    .xp-fill { background-color: var(--xp); }
+    .xp-text { color: var(--xp); }
+    .xp-soft { background-color: var(--xp-soft); color: var(--xp); }
+
+    .cat-stripe-Health { border-left: 3.5px solid #10B981; }
+    .cat-stripe-Fitness { border-left: 3.5px solid #F97316; }
+    .cat-stripe-Study { border-left: 3.5px solid #3B82F6; }
+    .cat-stripe-Mind { border-left: 3.5px solid #8B5CF6; }
+    .cat-stripe-Personal { border-left: 3.5px solid #64748B; }
+    .cat-dot-Health { background: #10B981; }
+    .cat-dot-Fitness { background: #F97316; }
+    .cat-dot-Study { background: #3B82F6; }
+    .cat-dot-Mind { background: #8B5CF6; }
+    .cat-dot-Personal { background: #64748B; }
+
+    .focus-ring:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .ring-transition { transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes checkPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    .check-pop { animation: checkPop 0.22s ease-out; }
+
+    @keyframes sheetUp {
+      from { transform: translateY(100%); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-enter { animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter { animation: toastIn 0.2s ease-out; }
+
+    .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+    .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+    .lucide { width: 18px; height: 18px; stroke-width: 2; }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center">
+  <!-- Mobile App Shell -->
+  <div class="app-shell w-full max-w-[430px] relative flex flex-col">
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bar-glass border-b safe-top px-4 pb-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="h-7 w-7 rounded-lg accent-fill flex items-center justify-center shrink-0">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="2" class="text-white dark:text-slate-950" stroke-dasharray="22 12" />
+              <circle cx="8" cy="8" r="2" fill="currentColor" class="text-white dark:text-slate-950" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <span class="font-display text-[19px] font-bold tracking-tight leading-none block">Cadence</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" data-view="achievements" id="top-milestones-btn" aria-label="Rewards and Milestones" title="Rewards &amp; Milestones"
+            class="h-9 px-2.5 rounded-xl flex items-center gap-1.5 xp-soft text-[11px] font-mono font-bold cursor-pointer active:scale-95 transition-transform">
+            <i data-lucide="coins" class="w-3.5 h-3.5"></i>
+            <span id="top-xp-pill">0</span>
+          </button>
+          <button type="button" id="theme-toggle-btn" aria-label="Toggle theme" title="Toggle theme"
+            class="h-9 w-9 rounded-xl flex items-center justify-center ink-muted hover:bg-[var(--surface-subtle)] cursor-pointer active:scale-95 transition-transform">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+          <button type="button" data-view="settings" id="top-settings-btn" aria-label="Settings" title="Settings"
+            class="h-9 w-9 rounded-xl flex items-center justify-center ink-muted hover:bg-[var(--surface-subtle)] cursor-pointer active:scale-95 transition-transform">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Scrollable App Body -->
+    <main class="flex-1 px-4 pt-4 pb-28 space-y-4">
+      <!-- ==================== TODAY ==================== -->
+      <section id="view-today" class="view-section space-y-4">
+        <!-- Hero Summary Card -->
+        <div class="surface border rounded-2xl p-4 flex items-center gap-4">
+          <div class="relative h-[76px] w-[76px] shrink-0">
+            <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="var(--surface-subtle)" stroke-width="10" />
+              <circle id="hero-ring" cx="50" cy="50" r="42" fill="none" stroke="var(--done)" stroke-width="10"
+                stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" class="ring-transition" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="hero-percent" class="font-display text-[19px] font-bold leading-none tabular-nums">0%</span>
+              <span id="progress-text" class="font-mono text-[10px] ink-faint mt-0.5">0/3</span>
+            </div>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p id="today-date" class="font-mono text-[10.5px] uppercase tracking-wider accent-text font-semibold"></p>
+            <h1 class="font-display text-[24px] font-bold tracking-tight leading-tight">Today</h1>
+            <p id="perfect-day-banner" class="text-[12px] ink-muted leading-snug mt-0.5">Finish all scheduled habits for +50 XP.</p>
+            <div class="flex items-center gap-1.5 flex-wrap mt-2">
+              <span class="inline-flex items-center gap-1 font-mono text-[10.5px] font-semibold amber-soft px-2 py-0.5 rounded-full">
+                <i data-lucide="flame" class="w-3 h-3"></i>
+                <span id="kpi-best-streak">0d</span>
+              </span>
+              <span class="inline-flex items-center gap-1 font-mono text-[10.5px] font-semibold xp-soft px-2 py-0.5 rounded-full">
+                <i data-lucide="coins" class="w-3 h-3"></i>
+                <span id="kpi-total-xp">0</span>
+              </span>
+              <span id="kpi-daily-cap" class="inline-flex items-center gap-1 font-mono text-[10.5px] font-semibold surface-subtle ink-muted px-2 py-0.5 rounded-full" title="Daily habit XP cap prevents farming">
+                0/120 XP
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- #14 Voice / Quick-Log Command Bar -->
+        <form id="cmd-form" class="surface border rounded-2xl px-3 py-1.5 flex items-center gap-2 focus-within:border-[var(--accent)] transition-colors">
+          <i data-lucide="terminal" class="w-4 h-4 accent-text shrink-0"></i>
+          <input id="cmd-input" type="text" placeholder='Try "drank 2 water" or "read 15"...' autocomplete="off"
+            class="flex-1 min-w-0 bg-transparent text-[13px] py-1 focus:outline-none placeholder:text-[var(--ink-faint)]" />
+          <button id="cmd-mic-btn" type="button" aria-label="Voice quick-log" title="Voice log"
+            class="h-8 w-8 rounded-lg flex items-center justify-center ink-muted hover:bg-[var(--surface-subtle)] cursor-pointer active:scale-95 shrink-0">
+            <i data-lucide="mic" class="w-4 h-4"></i>
+          </button>
+          <button type="submit" class="btn-primary text-[11.5px] font-semibold px-2.5 py-1 rounded-lg cursor-pointer shrink-0">Log</button>
+        </form>
+
+        <!-- #5 Live Next-Up Widget Strip + #2 Run Routine -->
+        <div id="widget-strip" class="surface border rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+          <div class="min-w-0 flex-1">
+            <p class="font-mono text-[9.5px] uppercase tracking-wider ink-faint font-semibold">Next up</p>
+            <p id="widget-next-name" class="text-[13px] font-semibold truncate">All caught up</p>
+          </div>
+          <button id="run-routine-btn" type="button" class="shrink-0 accent-soft text-[11.5px] font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer active:scale-95">
+            <i data-lucide="play" class="w-3 h-3"></i><span>Run flow</span>
+          </button>
+        </div>
+
+        <!-- #10 Energy & #12 Context Pills -->
+        <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar -mx-4 px-4">
+          <div id="energy-pills" class="inline-flex items-center gap-1 shrink-0" aria-label="Current energy">
+            <span class="font-mono text-[9.5px] uppercase ink-faint mr-0.5">Energy</span>
+            <button type="button" data-energy="all" class="energy-pill text-[11px] font-semibold px-2 py-1 rounded-lg cursor-pointer">Any</button>
+            <button type="button" data-energy="low" class="energy-pill text-[11px] font-semibold px-2 py-1 rounded-lg cursor-pointer">Low</button>
+            <button type="button" data-energy="medium" class="energy-pill text-[11px] font-semibold px-2 py-1 rounded-lg cursor-pointer">Mid</button>
+            <button type="button" data-energy="high" class="energy-pill text-[11px] font-semibold px-2 py-1 rounded-lg cursor-pointer">High</button>
+          </div>
+          <div id="context-pills" class="inline-flex items-center gap-1 shrink-0" aria-label="Current location context">
+            <button type="button" data-context="Any" class="ctx-pill text-[11px] font-semibold px-2 py-1 rounded-lg cursor-pointer">All places</button>
+            <button type="button" data-context="Home" class="ctx-pill text-[11px] font-semibold px-2 py-1 rounded-lg cursor-pointer">Home</button>
+            <button type="button" data-context="Gym" class="ctx-pill text-[11px] font-semibold px-2 py-1 rounded-lg cursor-pointer">Gym</button>
+            <button type="button" data-context="Work" class="ctx-pill text-[11px] font-semibold px-2 py-1 rounded-lg cursor-pointer">Work</button>
+          </div>
+        </div>
+
+        <!-- Status Segmented Control -->
+        <div id="filter-tabs" class="grid grid-cols-4 gap-1 surface-subtle p-1 rounded-xl border hairline" role="tablist" aria-label="Filter habits">
+          <button type="button" data-filter="all" role="tab" aria-selected="true" class="filter-tab text-[12px] font-semibold py-1.5 rounded-lg transition-all cursor-pointer">All</button>
+          <button type="button" data-filter="todo" role="tab" aria-selected="false" class="filter-tab text-[12px] font-semibold py-1.5 rounded-lg transition-all cursor-pointer">To do</button>
+          <button type="button" data-filter="done" role="tab" aria-selected="false" class="filter-tab text-[12px] font-semibold py-1.5 rounded-lg transition-all cursor-pointer">Done</button>
+          <button type="button" data-filter="off" role="tab" aria-selected="false" class="filter-tab text-[12px] font-semibold py-1.5 rounded-lg transition-all cursor-pointer">Rest</button>
+        </div>
+
+        <!-- Category Chips (Horizontal Scroll) -->
+        <div id="category-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4"></div>
+
+        <!-- Dynamic Suggested Tasks -->
+        <div id="suggestions-section" class="space-y-2 hidden">
+          <div class="flex items-center justify-between">
+            <p class="font-mono text-[10.5px] uppercase tracking-wider ink-faint font-semibold flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3 h-3 accent-text"></i>
+              <span>Suggested for you</span>
+            </p>
+            <button id="retake-quiz-inline-btn" type="button" class="text-[11px] font-semibold accent-text cursor-pointer">
+              Update quiz
+            </button>
+          </div>
+          <div id="suggestions-strip" class="flex gap-2.5 overflow-x-auto no-scrollbar -mx-4 px-4 pb-0.5"></div>
+        </div>
+
+        <!-- Habit Cards -->
+        <ul id="habit-list" class="space-y-3"></ul>
+        <div id="empty-state" class="surface border rounded-2xl text-[13px] ink-muted text-center py-10 px-4 hidden"></div>
+      </section>
+
+      <!-- ==================== CALENDAR ==================== -->
+      <section id="view-calendar" class="view-section hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="font-mono text-[10.5px] uppercase tracking-wider accent-text font-semibold">History &amp; Journal</p>
+            <h1 class="font-display text-[26px] font-bold tracking-tight leading-tight">Calendar</h1>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="cal-prev-btn" type="button" aria-label="Previous month" class="h-9 w-9 surface border rounded-xl flex items-center justify-center cursor-pointer active:scale-95">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <span id="cal-month-label" class="font-mono text-[12px] font-semibold min-w-[84px] text-center"></span>
+            <button id="cal-next-btn" type="button" aria-label="Next month" class="h-9 w-9 surface border rounded-xl flex items-center justify-center cursor-pointer active:scale-95">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="surface border rounded-2xl p-4">
+          <div class="grid grid-cols-7 gap-1.5 text-center font-mono text-[10px] ink-faint font-medium mb-2">
+            <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+          </div>
+          <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <div class="surface border rounded-2xl p-4 space-y-4">
+          <div>
+            <h2 id="selected-day-title" class="text-[17px] font-bold"></h2>
+            <p id="selected-day-subtitle" class="font-mono text-[11px] ink-muted mt-0.5"></p>
+          </div>
+
+          <div>
+            <p class="text-[10.5px] uppercase tracking-wider ink-faint font-semibold mb-2">Mood Check-in</p>
+            <div id="mood-picker" class="grid grid-cols-5 gap-1.5"></div>
+          </div>
+
+          <div>
+            <label for="journal-note" class="block text-[10.5px] uppercase tracking-wider ink-faint font-semibold mb-1.5">Daily Note</label>
+            <textarea id="journal-note" rows="3" placeholder="Quick note about your day..."
+              class="w-full surface-subtle border hairline rounded-xl px-3 py-2.5 text-[13px] focus-ring resize-none placeholder:text-[var(--ink-faint)]"></textarea>
+            <button id="save-journal-btn" type="button" class="mt-2.5 w-full btn-primary text-[13px] font-semibold py-2.5 rounded-xl cursor-pointer transition-transform">
+              Save entry
+            </button>
+          </div>
+
+          <div class="pt-3 border-t hairline">
+            <p class="text-[10.5px] uppercase tracking-wider ink-faint font-semibold mb-2">Habits</p>
+            <ul id="selected-day-habits" class="space-y-1.5"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== STATS ==================== -->
+      <section id="view-stats" class="view-section hidden space-y-4">
+        <div class="flex items-end justify-between gap-2">
+          <div>
+            <p class="font-mono text-[10.5px] uppercase tracking-wider accent-text font-semibold">Insights</p>
+            <h1 class="font-display text-[26px] font-bold tracking-tight leading-tight">Analytics</h1>
+          </div>
+          <button id="open-wrapped-btn" type="button" class="btn-primary text-[12px] font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer shrink-0">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Weekly Wrapped</span>
+          </button>
+        </div>
+
+        <!-- #7 Accountability Squad -->
+        <div class="surface border rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-[14px] font-bold">Accountability Squad</h2>
+              <p id="squad-streak-label" class="font-mono text-[11px] amber-text font-semibold">Group streak: 0d · Code CAD-101</p>
+            </div>
+            <button id="squad-ping-btn" type="button" class="accent-soft text-[11px] font-bold px-2.5 py-1.5 rounded-lg cursor-pointer active:scale-95">Copy code</button>
+          </div>
+          <form id="squad-add-form" class="flex gap-2">
+            <input id="squad-member-input" type="text" maxlength="20" placeholder="Add friend name..."
+              class="flex-1 min-w-0 surface-subtle border hairline rounded-xl px-3 py-1.5 text-[12.5px] focus-ring" />
+            <button type="submit" class="surface-flat border hairline px-3 py-1.5 rounded-xl text-[12px] font-semibold cursor-pointer">Invite</button>
+          </form>
+          <ul id="squad-list" class="space-y-1.5"></ul>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="surface border rounded-2xl p-3.5">
+            <p class="text-[11px] ink-faint font-medium">Check-ins</p>
+            <p id="stat-total-checkins" class="font-display text-2xl font-bold mt-0.5 tabular-nums">0</p>
+          </div>
+          <div class="surface border rounded-2xl p-3.5">
+            <p class="text-[11px] ink-faint font-medium">7-day rate</p>
+            <p id="stat-7day-rate" class="font-display text-2xl font-bold mt-0.5 done-text tabular-nums">0%</p>
+          </div>
+          <div class="surface border rounded-2xl p-3.5">
+            <p class="text-[11px] ink-faint font-medium">Best streak</p>
+            <p id="stat-best-ever" class="font-display text-2xl font-bold mt-0.5 amber-text tabular-nums">0d</p>
+          </div>
+          <div class="surface border rounded-2xl p-3.5">
+            <p class="text-[11px] ink-faint font-medium">Focus runs</p>
+            <p id="stat-focus-count" class="font-display text-2xl font-bold mt-0.5 xp-text tabular-nums">0</p>
+          </div>
+        </div>
+
+        <div class="surface border rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-[14px] font-bold">12-Week Heatmap</h2>
+            <span class="font-mono text-[10px] ink-faint">84 days</span>
+          </div>
+          <div class="overflow-x-auto no-scrollbar pb-1">
+            <div id="activity-heatmap" class="grid grid-flow-col grid-rows-7 gap-1 w-max"></div>
+          </div>
+        </div>
+
+        <div class="surface border rounded-2xl p-4">
+          <h2 class="text-[14px] font-bold mb-2.5">30-Day Consistency</h2>
+          <div class="relative h-48"><canvas id="chart-30day"></canvas></div>
+        </div>
+
+        <div class="surface border rounded-2xl p-4">
+          <h2 class="text-[14px] font-bold mb-2.5">By Weekday</h2>
+          <div class="relative h-44"><canvas id="chart-weekday"></canvas></div>
+        </div>
+
+        <div class="surface border rounded-2xl p-4">
+          <h2 class="text-[14px] font-bold mb-2.5">Category Share</h2>
+          <div class="relative h-48"><canvas id="chart-category"></canvas></div>
+        </div>
+
+        <div class="surface border rounded-2xl p-4">
+          <h2 class="text-[14px] font-bold mb-2.5">Streak Leaderboard</h2>
+          <ul id="streak-leaderboard" class="space-y-2"></ul>
+        </div>
+      </section>
+
+      <!-- ==================== FOCUS ==================== -->
+      <section id="view-focus" class="view-section hidden space-y-4">
+        <div>
+          <p class="font-mono text-[10.5px] uppercase tracking-wider accent-text font-semibold">Deep Work</p>
+          <h1 class="font-display text-[26px] font-bold tracking-tight leading-tight">Focus</h1>
+        </div>
+
+        <div class="surface border rounded-2xl p-5 space-y-5">
+          <div class="grid grid-cols-4 gap-1 surface-subtle p-1 rounded-xl border hairline">
+            <button type="button" data-minutes="25" class="timer-preset py-1.5 rounded-lg text-[12px] font-mono font-semibold hover:bg-[var(--surface)] cursor-pointer">25m</button>
+            <button type="button" data-minutes="50" class="timer-preset py-1.5 rounded-lg text-[12px] font-mono font-semibold hover:bg-[var(--surface)] cursor-pointer">50m</button>
+            <button type="button" data-minutes="15" class="timer-preset py-1.5 rounded-lg text-[12px] font-mono font-semibold hover:bg-[var(--surface)] cursor-pointer">15m</button>
+            <button type="button" data-minutes="5" class="timer-preset py-1.5 rounded-lg text-[12px] font-mono font-semibold hover:bg-[var(--surface)] cursor-pointer">5m</button>
+          </div>
+
+          <div class="relative h-56 w-56 mx-auto flex items-center justify-center">
+            <svg viewBox="0 0 180 180" class="w-full h-full -rotate-90">
+              <circle cx="90" cy="90" r="80" fill="none" stroke="var(--surface-subtle)" stroke-width="11" />
+              <circle id="timer-ring" cx="90" cy="90" r="80" fill="none" stroke="var(--accent)" stroke-width="11"
+                stroke-linecap="round" stroke-dasharray="502.65" stroke-dashoffset="0" class="ring-transition" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <p id="timer-display" class="font-display text-[52px] font-bold tracking-tight tabular-nums leading-none">25:00</p>
+              <span id="timer-status-label" class="text-[11px] uppercase tracking-widest ink-faint font-semibold mt-1.5">Ready</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label for="timer-habit-select" class="block text-[10.5px] uppercase tracking-wider ink-faint font-semibold">Linked habit</label>
+            <select id="timer-habit-select"
+              class="w-full surface-subtle border hairline rounded-xl px-3 py-2.5 text-[13px] font-medium focus-ring"></select>
+            <label class="flex items-center gap-2 text-[12px] ink-muted cursor-pointer pt-1">
+              <input id="timer-auto-log" type="checkbox" checked class="rounded border-[var(--border-strong)] accent-[#0D9488]" />
+              Auto-log +1 progress when finished
+            </label>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="timer-start-btn" type="button" class="flex-1 btn-primary text-[14px] font-semibold py-3 rounded-xl cursor-pointer transition-transform">Start</button>
+            <button id="timer-reset-btn" type="button" class="surface-flat border hairline hover:bg-[var(--surface-subtle)] text-[13px] font-semibold px-4 py-3 rounded-xl cursor-pointer active:scale-95">Reset</button>
+            <button id="timer-sound-btn" type="button" aria-label="Toggle chime"
+              class="h-11 w-11 surface-flat border hairline hover:bg-[var(--surface-subtle)] rounded-xl flex items-center justify-center ink-muted cursor-pointer active:scale-95 shrink-0">
+              <i data-lucide="volume-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <p id="timer-session-summary" class="font-mono text-[11px] ink-faint text-center pt-2 border-t hairline">0 sessions · 0 min logged</p>
+        </div>
+      </section>
+
+      <!-- ==================== MILESTONES ==================== -->
+      <section id="view-achievements" class="view-section hidden space-y-4">
+        <div class="flex items-center gap-2">
+          <button type="button" data-view="today" class="back-btn h-9 w-9 surface border rounded-xl flex items-center justify-center cursor-pointer active:scale-95" aria-label="Back">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <div>
+            <p class="font-mono text-[10.5px] uppercase tracking-wider accent-text font-semibold">Progression</p>
+            <h1 class="font-display text-[24px] font-bold tracking-tight leading-none">Milestones</h1>
+          </div>
+        </div>
+
+        <div class="surface border rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <div id="ach-level-badge" class="h-11 w-11 rounded-xl xp-soft flex items-center justify-center font-display font-bold text-xl">1</div>
+              <div>
+                <p id="ach-level-title" class="font-bold text-[15px] leading-tight">Level 1 · Novice</p>
+                <p id="ach-xp-detail" class="font-mono text-[11px] ink-muted">0 XP · 100 to next</p>
+              </div>
+            </div>
+            <span id="ach-unlocked-count" class="font-mono text-[11px] font-bold xp-soft px-2.5 py-1 rounded-full">0/10</span>
+          </div>
+          <div class="w-full h-2 surface-subtle rounded-full overflow-hidden">
+            <div id="ach-xp-bar" class="h-full xp-fill rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Active Wallet & Boost Status -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="surface border rounded-2xl p-3 text-center">
+            <p class="text-[10px] uppercase tracking-wider ink-faint font-semibold">Tokens</p>
+            <p id="wallet-tokens" class="font-display text-xl font-bold xp-text mt-0.5 tabular-nums">0</p>
+          </div>
+          <div class="surface border rounded-2xl p-3 text-center">
+            <p class="text-[10px] uppercase tracking-wider ink-faint font-semibold">Freezes</p>
+            <p id="wallet-freezes" class="font-display text-xl font-bold accent-text mt-0.5 tabular-nums">0</p>
+          </div>
+          <div class="surface border rounded-2xl p-3 text-center">
+            <p class="text-[10px] uppercase tracking-wider ink-faint font-semibold">Today XP</p>
+            <p id="wallet-daily-cap" class="font-display text-xl font-bold mt-0.5 tabular-nums">0/120</p>
+          </div>
+        </div>
+
+        <!-- #13 Opt-In Penalty / Stakes Mode -->
+        <div class="surface border rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-[14px] font-bold">Weekly Stakes</h2>
+              <p class="text-[11.5px] ink-muted">Lock tokens on hitting 5/7 days for a +50% payout.</p>
+            </div>
+            <span id="stake-status-badge" class="font-mono text-[10px] font-bold surface-subtle ink-muted px-2 py-0.5 rounded-full">Idle</span>
+          </div>
+          <div id="stake-body"></div>
+        </div>
+
+        <!-- #15 Seasonal Challenges -->
+        <div class="space-y-2.5 pt-1">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[15px] font-bold">Seasonal Challenges</h2>
+            <span class="font-mono text-[10px] ink-faint">30-day unlocks</span>
+          </div>
+          <div id="challenges-grid" class="space-y-2"></div>
+        </div>
+
+        <!-- Shop Section -->
+        <div class="space-y-2.5 pt-1">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[15px] font-bold">Token Shop</h2>
+            <span id="boost-active-pill" class="hidden font-mono text-[10px] font-bold amber-soft px-2 py-0.5 rounded-full">2× Boost Active</span>
+          </div>
+          <div id="shop-grid" class="space-y-2"></div>
+        </div>
+
+        <!-- Custom Real-Life Rewards -->
+        <div class="surface border rounded-2xl p-4 space-y-3">
+          <div>
+            <h2 class="text-[14px] font-bold">Personal Rewards</h2>
+            <p class="text-[11.5px] ink-muted">Set real-life perks you can unlock only after earning tokens.</p>
+          </div>
+          <form id="custom-reward-form" class="flex gap-2">
+            <input id="reward-name-input" type="text" maxlength="36" placeholder="e.g., 30 min gaming"
+              class="flex-1 min-w-0 surface-subtle border hairline rounded-xl px-3 py-2 text-[12.5px] focus-ring" />
+            <input id="reward-cost-input" type="number" min="20" max="2000" step="10" value="100" aria-label="Token cost"
+              class="w-20 surface-subtle border hairline rounded-xl px-2.5 py-2 text-[12.5px] font-mono focus-ring" />
+            <button type="submit" class="btn-primary text-[12px] font-semibold px-3 py-2 rounded-xl shrink-0 cursor-pointer">Add</button>
+          </form>
+          <ul id="custom-rewards-list" class="space-y-2"></ul>
+        </div>
+
+        <!-- Token Transaction History Log -->
+        <div class="surface border rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[14px] font-bold">Wallet History</h2>
+            <span id="tx-count-label" class="font-mono text-[10.5px] ink-faint">0 entries</span>
+          </div>
+          <ul id="tx-history-list" class="divide-y hairline max-h-56 overflow-y-auto"></ul>
+        </div>
+
+        <div class="space-y-2.5 pt-1">
+          <h2 class="text-[15px] font-bold">Badges</h2>
+          <div id="achievements-grid" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SETTINGS ==================== -->
+      <section id="view-settings" class="view-section hidden space-y-4">
+        <div class="flex items-center gap-2">
+          <button type="button" data-view="today" class="back-btn h-9 w-9 surface border rounded-xl flex items-center justify-center cursor-pointer active:scale-95" aria-label="Back">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <div>
+            <p class="font-mono text-[10.5px] uppercase tracking-wider accent-text font-semibold">Preferences</p>
+            <h1 class="font-display text-[24px] font-bold tracking-tight leading-none">Settings</h1>
+          </div>
+        </div>
+
+        <div class="surface border rounded-2xl divide-y hairline">
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-[14px] font-bold">Appearance</h2>
+              <p class="text-[12px] ink-muted">Light or dark theme</p>
+            </div>
+            <button id="settings-theme-btn" type="button" class="surface-flat border hairline px-3.5 py-2 rounded-xl text-[12px] font-semibold cursor-pointer active:scale-95">Dark mode</button>
+          </div>
+
+          <div class="p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-[14px] font-bold">Accent Palette</h2>
+              <span class="text-[11px] ink-faint">Unlock more in Milestones</span>
+            </div>
+            <div id="accent-picker" class="flex flex-wrap gap-2">
+              <button type="button" data-accent="teal" class="accent-swatch flex items-center gap-1.5 px-3 py-1.5 rounded-xl border hairline text-[12px] font-semibold cursor-pointer">
+                <span class="h-3 w-3 rounded-full bg-[#0D9488]"></span>Teal
+              </button>
+              <button type="button" data-accent="sage" class="accent-swatch flex items-center gap-1.5 px-3 py-1.5 rounded-xl border hairline text-[12px] font-semibold cursor-pointer">
+                <span class="h-3 w-3 rounded-full bg-[#2F6F4E]"></span>Sage
+              </button>
+              <button type="button" data-accent="cobalt" class="accent-swatch flex items-center gap-1.5 px-3 py-1.5 rounded-xl border hairline text-[12px] font-semibold cursor-pointer">
+                <span class="h-3 w-3 rounded-full bg-[#2563EB]"></span>Cobalt
+              </button>
+              <button type="button" data-accent="terracotta" class="accent-swatch flex items-center gap-1.5 px-3 py-1.5 rounded-xl border hairline text-[12px] font-semibold cursor-pointer">
+                <span class="h-3 w-3 rounded-full bg-[#C2410C]"></span>Terracotta
+              </button>
+              <button type="button" data-accent="plum" class="accent-swatch flex items-center gap-1.5 px-3 py-1.5 rounded-xl border hairline text-[12px] font-semibold cursor-pointer">
+                <span class="h-3 w-3 rounded-full bg-[#7E22CE]"></span>Plum
+              </button>
+              <button type="button" data-accent="aurora" class="accent-swatch flex items-center gap-1.5 px-3 py-1.5 rounded-xl border hairline text-[12px] font-semibold cursor-pointer">
+                <span class="h-3 w-3 rounded-full bg-[#06B6D4]"></span>Aurora
+              </button>
+              <button type="button" data-accent="sunset" class="accent-swatch flex items-center gap-1.5 px-3 py-1.5 rounded-xl border hairline text-[12px] font-semibold cursor-pointer">
+                <span class="h-3 w-3 rounded-full bg-[#F43F5E]"></span>Sunset
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h2 class="text-[14px] font-bold">Daily Reminder</h2>
+                <p id="reminder-status-text" class="text-[11.5px] ink-muted">Off — set a check-in time</p>
+              </div>
+              <button id="reminder-toggle-btn" type="button" class="surface-flat border hairline px-3.5 py-1.5 rounded-xl text-[12px] font-semibold cursor-pointer active:scale-95">
+                Off
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="reminder-time-input" type="time" value="09:00" aria-label="Reminder time"
+                class="flex-1 surface-subtle border hairline rounded-xl px-3 py-2 text-[13px] font-mono focus-ring" />
+              <button id="reminder-test-btn" type="button" class="surface-flat border hairline px-3.5 py-2 rounded-xl text-[12px] font-semibold cursor-pointer active:scale-95 shrink-0">
+                Test
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-[14px] font-bold">Suggestion Quiz</h2>
+              <p class="text-[12px] ink-muted">Update your starter &amp; suggested habits</p>
+            </div>
+            <button id="settings-quiz-btn" type="button" class="surface-flat border hairline px-3.5 py-2 rounded-xl text-[12px] font-semibold cursor-pointer active:scale-95">Retake</button>
+          </div>
+
+          <div class="p-4 space-y-2.5">
+            <div>
+              <h2 class="text-[14px] font-bold">Backup &amp; Restore</h2>
+              <p class="text-[12px] ink-muted">Export or import all habits and history.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="export-btn" type="button" class="btn-primary text-[12px] font-semibold py-2.5 rounded-xl cursor-pointer">Export JSON</button>
+              <button id="import-btn" type="button" class="surface-flat border hairline text-[12px] font-semibold py-2.5 rounded-xl cursor-pointer">Import JSON</button>
+              <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" />
+            </div>
+          </div>
+
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-[14px] font-bold">Focus Chime</h2>
+              <p class="text-[12px] ink-muted">Select your unlocked timer tone</p>
+            </div>
+            <select id="settings-chime-select" aria-label="Focus chime"
+              class="surface-subtle border hairline rounded-xl px-2.5 py-1.5 text-[12px] font-semibold focus-ring cursor-pointer">
+              <option value="sine">Classic Sine</option>
+              <option value="chord">Bell Chord</option>
+            </select>
+          </div>
+
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-[14px] font-bold">Install as App (PWA)</h2>
+              <p class="text-[12px] ink-muted">Add Cadence to your phone home screen</p>
+            </div>
+            <button id="pwa-install-btn" type="button" class="surface-flat border hairline px-3 py-1.5 rounded-xl text-[12px] font-semibold cursor-pointer">Guide</button>
+          </div>
+
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-[14px] font-bold text-rose-600 dark:text-rose-400">Reset Workspace</h2>
+              <p class="text-[12px] ink-muted">Clears all saved data</p>
+            </div>
+            <button id="open-reset-modal-btn" type="button" class="px-3.5 py-2 rounded-xl border border-rose-200 dark:border-rose-900/70 text-rose-600 dark:text-rose-400 text-[12px] font-semibold cursor-pointer">Reset</button>
+          </div>
+        </div>
+
+        <p id="save-status" class="font-mono text-[11px] ink-faint text-center">Saved locally</p>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Bar with Raised Center + FAB -->
+    <nav aria-label="Bottom navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bar-glass border-t safe-bottom px-2 pt-1.5">
+      <div class="grid grid-cols-5 items-center">
+        <button type="button" data-view="today" class="tab-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl cursor-pointer active:scale-95 transition-transform">
+          <i data-lucide="check-circle-2"></i>
+          <span class="text-[10px] font-semibold">Today</span>
+        </button>
+        <button type="button" data-view="calendar" class="tab-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl cursor-pointer active:scale-95 transition-transform">
+          <i data-lucide="calendar-days"></i>
+          <span class="text-[10px] font-semibold">Calendar</span>
+        </button>
+        <div class="flex justify-center -mt-6">
+          <button id="fab-add-btn" type="button" aria-label="New habit"
+            class="h-14 w-14 rounded-2xl btn-primary flex items-center justify-center cursor-pointer transition-transform border-4 border-[var(--bg)]">
+            <i data-lucide="plus" class="w-6 h-6 stroke-[2.5]"></i>
+          </button>
+        </div>
+        <button type="button" data-view="stats" class="tab-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl cursor-pointer active:scale-95 transition-transform">
+          <i data-lucide="bar-chart-3"></i>
+          <span class="text-[10px] font-semibold">Stats</span>
+        </button>
+        <button type="button" data-view="focus" class="tab-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl cursor-pointer active:scale-95 transition-transform">
+          <i data-lucide="timer"></i>
+          <span class="text-[10px] font-semibold">Focus</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Bottom-Sheet Toast -->
+    <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 w-full max-w-[390px] px-4 pointer-events-none"></div>
+  </div>
+
+  <!-- Onboarding Setup Quiz Overlay -->
+  <div id="quiz-overlay" class="fixed inset-0 z-50 hidden justify-center bg-[var(--outer-bg)]" role="dialog" aria-modal="true" aria-label="Setup quiz">
+    <div class="app-shell w-full max-w-[430px] flex flex-col justify-between p-5 safe-top safe-bottom overflow-y-auto">
+      <div class="space-y-5">
+        <!-- Top Quiz Bar -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="h-6 w-6 rounded-md accent-fill flex items-center justify-center">
+              <span class="h-2 w-2 rounded-full bg-white dark:bg-slate-950"></span>
+            </div>
+            <span class="font-display text-[17px] font-bold tracking-tight">Cadence</span>
+          </div>
+          <button id="quiz-skip-btn" type="button" class="text-[12px] font-semibold ink-muted hover:text-[var(--ink)] px-2 py-1 cursor-pointer">
+            Skip
+          </button>
+        </div>
+
+        <!-- Step Progress Dots -->
+        <div class="flex items-center gap-1.5" id="quiz-progress-bars">
+          <div class="h-1 flex-1 rounded-full accent-fill"></div>
+          <div class="h-1 flex-1 rounded-full surface-subtle"></div>
+          <div class="h-1 flex-1 rounded-full surface-subtle"></div>
+          <div class="h-1 flex-1 rounded-full surface-subtle"></div>
+        </div>
+
+        <!-- Dynamic Quiz Step Body -->
+        <div id="quiz-step-body" class="space-y-4 pt-2"></div>
+      </div>
+
+      <!-- Footer Navigation -->
+      <div class="flex items-center gap-2.5 pt-6">
+        <button id="quiz-back-btn" type="button" class="surface-flat border hairline px-4 py-3 rounded-xl text-[13px] font-semibold cursor-pointer hidden">
+          Back
+        </button>
+        <button id="quiz-next-btn" type="button" class="flex-1 btn-primary py-3 rounded-xl text-[14px] font-semibold cursor-pointer transition-transform">
+          Continue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Habit Bottom-Sheet Modal -->
+  <div id="habit-modal" class="fixed inset-0 z-40 hidden items-end justify-center bg-black/50 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="habit-modal-title">
+    <div class="sheet-enter w-full max-w-[430px] surface border-t rounded-t-3xl p-5 space-y-4 safe-bottom">
+      <div class="w-10 h-1 rounded-full bg-[var(--border-strong)] mx-auto -mt-1"></div>
+      <div class="flex items-center justify-between">
+        <h3 id="habit-modal-title" class="font-display text-lg font-bold">New habit</h3>
+        <button id="close-habit-modal-btn" type="button" aria-label="Close" class="h-8 w-8 rounded-lg flex items-center justify-center ink-muted hover:bg-[var(--surface-subtle)] cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="habit-modal-form" class="space-y-3.5">
+        <div>
+          <label for="modal-habit-name" class="block text-[10.5px] uppercase tracking-wider ink-faint font-semibold mb-1">Habit name</label>
+          <input id="modal-habit-name" type="text" maxlength="60" required placeholder="e.g., Drink water"
+            class="w-full surface-subtle border hairline rounded-xl px-3.5 py-2.5 text-[14px] focus-ring" />
+        </div>
+        <div>
+          <label for="modal-habit-category" class="block text-[10.5px] uppercase tracking-wider ink-faint font-semibold mb-1">Category</label>
+          <select id="modal-habit-category" class="w-full surface-subtle border hairline rounded-xl px-3.5 py-2.5 text-[14px] focus-ring">
+            <option value="Health">Health</option>
+            <option value="Fitness">Fitness</option>
+            <option value="Study">Study</option>
+            <option value="Mind">Mind</option>
+            <option value="Personal">Personal</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="modal-habit-target" class="block text-[10.5px] uppercase tracking-wider ink-faint font-semibold mb-1">Daily target</label>
+            <input id="modal-habit-target" type="number" min="1" max="100" value="1"
+              class="w-full surface-subtle border hairline rounded-xl px-3.5 py-2.5 text-[14px] font-mono focus-ring" />
+          </div>
+          <div>
+            <label for="modal-habit-unit" class="block text-[10.5px] uppercase tracking-wider ink-faint font-semibold mb-1">Unit</label>
+            <input id="modal-habit-unit" type="text" maxlength="16" placeholder="glasses, min"
+              class="w-full surface-subtle border hairline rounded-xl px-3.5 py-2.5 text-[14px] focus-ring" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="modal-habit-time" class="block text-[10px] uppercase tracking-wider ink-faint font-semibold mb-1">Routine</label>
+            <select id="modal-habit-time" class="w-full surface-subtle border hairline rounded-xl px-2 py-2 text-[12px] focus-ring">
+              <option value="anytime">Anytime</option>
+              <option value="morning">Morning</option>
+              <option value="afternoon">Afternoon</option>
+              <option value="evening">Evening</option>
+            </select>
+          </div>
+          <div>
+            <label for="modal-habit-energy" class="block text-[10px] uppercase tracking-wider ink-faint font-semibold mb-1">Energy</label>
+            <select id="modal-habit-energy" class="w-full surface-subtle border hairline rounded-xl px-2 py-2 text-[12px] focus-ring">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div>
+            <label for="modal-habit-context" class="block text-[10px] uppercase tracking-wider ink-faint font-semibold mb-1">Place</label>
+            <select id="modal-habit-context" class="w-full surface-subtle border hairline rounded-xl px-2 py-2 text-[12px] focus-ring">
+              <option value="Any">Any</option>
+              <option value="Home">Home</option>
+              <option value="Gym">Gym</option>
+              <option value="Work">Work</option>
+            </select>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-[12px] ink-muted cursor-pointer">
+          <input id="modal-habit-verified" type="checkbox" class="rounded border-[var(--border-strong)] accent-[#0D9488]" />
+          Require Focus Timer proof (+10 bonus XP when verified)
+        </label>
+        <div>
+          <p class="text-[10.5px] uppercase tracking-wider ink-faint font-semibold mb-1.5">Repeat days</p>
+          <div id="modal-weekdays" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+        <p id="modal-error" class="text-[12px] text-rose-500 hidden"></p>
+        <div class="flex gap-2 pt-2">
+          <button id="cancel-habit-modal-btn" type="button" class="flex-1 surface-flat border hairline py-3 rounded-xl text-[13px] font-semibold cursor-pointer">Cancel</button>
+          <button type="submit" class="flex-1 btn-primary py-3 rounded-xl text-[13px] font-semibold cursor-pointer">Save habit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- #2 Guided Routine Runner Sheet -->
+  <div id="routine-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/55 backdrop-blur-[2px]" role="dialog" aria-modal="true">
+    <div class="sheet-enter w-full max-w-[430px] surface border-t rounded-t-3xl p-5 space-y-4 safe-bottom">
+      <div class="w-10 h-1 rounded-full bg-[var(--border-strong)] mx-auto -mt-1"></div>
+      <div class="flex items-center justify-between">
+        <span id="routine-step-label" class="font-mono text-[11px] uppercase tracking-wider accent-text font-semibold">Step 1 of 3</span>
+        <button id="close-routine-btn" type="button" class="h-8 w-8 rounded-lg flex items-center justify-center ink-muted cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="py-4 text-center space-y-1.5">
+        <p id="routine-cat-pill" class="inline-flex items-center gap-1.5 text-[11px] font-semibold surface-subtle px-2.5 py-0.5 rounded-full"></p>
+        <h3 id="routine-habit-name" class="font-display text-[26px] font-bold tracking-tight"></h3>
+        <p id="routine-habit-target" class="font-mono text-[13px] ink-muted"></p>
+      </div>
+      <div class="flex gap-2">
+        <button id="routine-skip-btn" type="button" class="surface-flat border hairline px-4 py-3 rounded-xl text-[13px] font-semibold cursor-pointer">Skip</button>
+        <button id="routine-done-btn" type="button" class="flex-1 btn-primary py-3 rounded-xl text-[14px] font-semibold cursor-pointer">Done &amp; Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- #8 Weekly Wrapped Modal -->
+  <div id="wrapped-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-[2px] p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-[380px] surface border rounded-3xl overflow-hidden shadow-2xl">
+      <div id="wrapped-card-visual" class="p-6 text-white space-y-4" style="background: linear-gradient(135deg, #0D9488 0%, #1E3A8A 100%);">
+        <div class="flex items-center justify-between">
+          <span class="font-display text-lg font-bold tracking-tight">Cadence Wrapped</span>
+          <span id="wrapped-week-label" class="font-mono text-[10px] uppercase opacity-80">Last 7 days</span>
+        </div>
+        <div class="py-2">
+          <p class="font-mono text-[11px] uppercase opacity-75">Completion rate</p>
+          <p id="wrapped-rate" class="font-display text-5xl font-bold leading-none mt-1">0%</p>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/20">
+          <div><p class="text-[10px] opacity-75">Check-ins</p><p id="wrapped-checkins" class="font-mono text-base font-bold">0</p></div>
+          <div><p class="text-[10px] opacity-75">Top streak</p><p id="wrapped-streak" class="font-mono text-base font-bold">0d</p></div>
+          <div><p class="text-[10px] opacity-75">Best day</p><p id="wrapped-day" class="font-mono text-base font-bold">—</p></div>
+        </div>
+      </div>
+      <div class="p-4 flex gap-2">
+        <button id="wrapped-close-btn" type="button" class="flex-1 surface-flat border hairline py-2.5 rounded-xl text-[12.5px] font-semibold cursor-pointer">Close</button>
+        <button id="wrapped-download-btn" type="button" class="flex-1 btn-primary py-2.5 rounded-xl text-[12.5px] font-semibold cursor-pointer">Save PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Bottom Sheet -->
+  <div id="reset-modal" class="fixed inset-0 z-40 hidden items-end justify-center bg-black/50 backdrop-blur-[2px]" role="dialog" aria-modal="true">
+    <div class="sheet-enter w-full max-w-[430px] surface border-t rounded-t-3xl p-5 space-y-4 safe-bottom">
+      <div class="w-10 h-1 rounded-full bg-[var(--border-strong)] mx-auto -mt-1"></div>
+      <h3 class="font-display text-lg font-bold">Reset workspace?</h3>
+      <p class="text-[13px] ink-muted">Deletes all saved habits, logs, notes, and XP in this browser. Export a backup first if you want a copy.</p>
+      <div class="flex gap-2">
+        <button id="cancel-reset-btn" type="button" class="flex-1 surface-flat border hairline py-3 rounded-xl text-[13px] font-semibold cursor-pointer">Cancel</button>
+        <button id="confirm-reset-btn" type="button" class="flex-1 py-3 rounded-xl bg-rose-600 text-white text-[13px] font-semibold cursor-pointer">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'habit_tracker_v7_state';
+    const THEME_KEY = 'habit_tracker_theme';
+    const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
+    const CATEGORIES = ['Health', 'Fitness', 'Study', 'Mind', 'Personal'];
+    const VALID_ACCENTS = ['teal', 'sage', 'cobalt', 'terracotta', 'plum', 'aurora', 'sunset'];
+    const MOODS = [
+      { id: 'stressed', label: 'Low', dot: 'bg-rose-500' },
+      { id: 'tired', label: 'Tired', dot: 'bg-amber-500' },
+      { id: 'okay', label: 'Okay', dot: 'bg-slate-400' },
+      { id: 'good', label: 'Good', dot: 'bg-teal-500' },
+      { id: 'great', label: 'Sharp', dot: 'bg-emerald-500' }
+    ];
+    const LEVEL_RANKS = ['Novice', 'Apprentice', 'Consistent', 'Builder', 'Disciplined', 'Momentum', 'Master', 'Legend'];
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function redirectToFocusProof(habit) {
+      showToast('Focus proof required — starting timer');
+      switchView('focus');
+      const sel = document.getElementById('timer-habit-select');
+      if (sel) sel.value = String(habit.id);
+    }
+
+    function renderChimeSelect() {
+      const sel = document.getElementById('settings-chime-select');
+      if (!sel) return;
+      sel.value = state.unlockedChimes.includes(state.selectedChime) ? state.selectedChime : 'sine';
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    }
+    function formatDateKey(date) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+    function parseDateKey(dateKey) { const [y, m, d] = dateKey.split('-').map(Number); return new Date(y, m - 1, d); }
+    function getTodayKey() { return formatDateKey(new Date()); }
+    function shiftDateKey(dateKey, delta) { const dt = parseDateKey(dateKey); dt.setDate(dt.getDate() + delta); return formatDateKey(dt); }
+    function getLastNDays(n) {
+      const todayKey = getTodayKey(), days = [];
+      for (let offset = -(n - 1); offset <= 0; offset++) {
+        const key = shiftDateKey(todayKey, offset), dt = parseDateKey(key);
+        days.push({ key, label: dt.toLocaleDateString('en-US', { weekday: 'narrow' }), fullLabel: dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), isToday: offset === 0 });
+      }
+      return days;
+    }
+
+    function createDefaultState() {
+      return {
+        habits: [
+          { id: 1, name: 'Drink water', category: 'Health', target: 8, unit: 'glasses', schedule: [...ALL_DAYS], createdAt: getTodayKey(), logs: {} },
+          { id: 2, name: 'Read', category: 'Study', target: 20, unit: 'min', schedule: [...ALL_DAYS], createdAt: getTodayKey(), logs: {} },
+          { id: 3, name: 'Go for a walk', category: 'Fitness', target: 1, unit: '', schedule: [...ALL_DAYS], createdAt: getTodayKey(), logs: {} }
+        ],
+        nextId: 4, journal: {}, focus: { sessions: 0, totalMinutes: 0, soundOn: true },
+        bonusXp: 0, perfectDaysClaimed: [], unlockedAchievements: [], accent: 'teal',
+        quiz: { completed: false, focuses: [], timeBudget: 'balanced', experience: 'beginner' },
+        xp: 0,
+        tokens: 0,
+        dailyXpDate: '',
+        dailyXpEarned: 0,
+        xpClaimedKeys: [],
+        streakFreezes: 1,
+        frozenDates: [],
+        boostDate: '',
+        unlockedThemes: ['teal'],
+        unlockedChimes: ['sine'],
+        selectedChime: 'sine',
+        customRewards: [
+          { id: 1, name: 'Guilt-free break', cost: 80, redeemedCount: 0 }
+        ],
+        nextRewardId: 2,
+        txLog: [],
+        reminder: { enabled: false, time: '09:00', lastFiredDate: '' },
+        stake: null,
+        joinedChallenges: [],
+        squadCode: 'CAD-' + Math.floor(100 + Math.random() * 899),
+        squadMembers: [
+          { id: 'you', name: 'You', doneToday: true },
+          { id: 'alex', name: 'Sam (demo)', doneToday: false }
+        ]
+      };
+    }
+
+    function normalizeHabit(h, fallbackId = 1) {
+      const logs = {};
+      if (h.logs && typeof h.logs === 'object') {
+        Object.entries(h.logs).forEach(([k, v]) => { const n = Number(v); if (n > 0) logs[k] = n; });
+      } else if (Array.isArray(h.completedDates)) {
+        h.completedDates.forEach((d) => { if (typeof d === 'string') logs[d] = Math.max(1, Number(h.target) || 1); });
+      } else if (h.done) logs[getTodayKey()] = 1;
+      const schedule = Array.isArray(h.schedule) && h.schedule.length > 0 ? h.schedule.filter((n) => n >= 0 && n <= 6) : [...ALL_DAYS];
+      return {
+        id: typeof h.id === 'number' ? h.id : fallbackId,
+        name: String(h.name || 'Habit').trim(),
+        category: CATEGORIES.includes(h.category) ? h.category : 'Personal',
+        target: Math.max(1, Math.min(100, Number(h.target) || 1)),
+        unit: typeof h.unit === 'string' ? h.unit.trim().slice(0, 16) : '',
+        schedule: schedule.length ? schedule : [...ALL_DAYS],
+        timeOfDay: ['anytime', 'morning', 'afternoon', 'evening'].includes(h.timeOfDay) ? h.timeOfDay : 'anytime',
+        energy: ['low', 'medium', 'high'].includes(h.energy) ? h.energy : 'medium',
+        context: ['Any', 'Home', 'Gym', 'Work'].includes(h.context) ? h.context : 'Any',
+        requireFocus: Boolean(h.requireFocus),
+        createdAt: (typeof h.createdAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(h.createdAt))
+          ? h.createdAt
+          : (Object.keys(logs).length ? Object.keys(logs).sort()[0] : getTodayKey()),
+        logs
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw), def = createDefaultState();
+          const habits = Array.isArray(parsed.habits) ? parsed.habits.map((h, i) => normalizeHabit(h, i + 1)) : def.habits;
+          return {
+            habits,
+            nextId: Math.max(Number(parsed.nextId) || 1, habits.reduce((m, h) => Math.max(m, h.id), 0) + 1),
+            journal: parsed.journal && typeof parsed.journal === 'object' ? parsed.journal : {},
+            focus: { sessions: Number(parsed.focus?.sessions) || 0, totalMinutes: Number(parsed.focus?.totalMinutes) || 0, soundOn: parsed.focus?.soundOn !== false },
+            bonusXp: Number(parsed.bonusXp) || 0,
+            perfectDaysClaimed: Array.isArray(parsed.perfectDaysClaimed) ? parsed.perfectDaysClaimed : [],
+            unlockedAchievements: Array.isArray(parsed.unlockedAchievements) ? parsed.unlockedAchievements : [],
+            accent: VALID_ACCENTS.includes(parsed.accent) ? parsed.accent : 'teal',
+            quiz: parsed.quiz && typeof parsed.quiz === 'object'
+              ? {
+                  completed: Boolean(parsed.quiz.completed),
+                  focuses: Array.isArray(parsed.quiz.focuses) ? parsed.quiz.focuses.filter((f) => CATEGORIES.includes(f)) : [],
+                  timeBudget: ['quick', 'balanced', 'deep'].includes(parsed.quiz.timeBudget) ? parsed.quiz.timeBudget : 'balanced',
+                  experience: ['beginner', 'intermediate', 'advanced'].includes(parsed.quiz.experience) ? parsed.quiz.experience : 'beginner'
+                }
+              : { completed: true, focuses: [], timeBudget: 'balanced', experience: 'beginner' },
+            xp: Number(parsed.xp) || 0,
+            tokens: Number(parsed.tokens) || 0,
+            dailyXpDate: typeof parsed.dailyXpDate === 'string' ? parsed.dailyXpDate : '',
+            dailyXpEarned: Number(parsed.dailyXpEarned) || 0,
+            xpClaimedKeys: Array.isArray(parsed.xpClaimedKeys) ? parsed.xpClaimedKeys.slice(-500) : [],
+            streakFreezes: typeof parsed.streakFreezes === 'number' ? parsed.streakFreezes : 1,
+            frozenDates: Array.isArray(parsed.frozenDates) ? parsed.frozenDates : [],
+            boostDate: typeof parsed.boostDate === 'string' ? parsed.boostDate : '',
+            unlockedThemes: Array.isArray(parsed.unlockedThemes) && parsed.unlockedThemes.length ? parsed.unlockedThemes : ['teal'],
+            unlockedChimes: Array.isArray(parsed.unlockedChimes) && parsed.unlockedChimes.length ? parsed.unlockedChimes : ['sine'],
+            selectedChime: typeof parsed.selectedChime === 'string' ? parsed.selectedChime : 'sine',
+            customRewards: Array.isArray(parsed.customRewards) ? parsed.customRewards : [],
+            nextRewardId: Number(parsed.nextRewardId) || 2,
+            txLog: Array.isArray(parsed.txLog) ? parsed.txLog.slice(0, 60) : [],
+            reminder: parsed.reminder && typeof parsed.reminder === 'object'
+              ? {
+                  enabled: Boolean(parsed.reminder.enabled),
+                  time: typeof parsed.reminder.time === 'string' ? parsed.reminder.time : '09:00',
+                  lastFiredDate: typeof parsed.reminder.lastFiredDate === 'string' ? parsed.reminder.lastFiredDate : ''
+                }
+              : { enabled: false, time: '09:00', lastFiredDate: '' },
+            stake: parsed.stake && typeof parsed.stake === 'object' ? parsed.stake : null,
+            joinedChallenges: Array.isArray(parsed.joinedChallenges) ? parsed.joinedChallenges : [],
+            squadCode: typeof parsed.squadCode === 'string' ? parsed.squadCode : 'CAD-420',
+            squadMembers: Array.isArray(parsed.squadMembers) ? parsed.squadMembers : [{ id: 'you', name: 'You', doneToday: false }]
+          };
+        }
+      } catch {}
+      return createDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        document.getElementById('save-status').textContent = 'Saved just now';
+      } catch {
+        document.getElementById('save-status').textContent = 'Session only';
+      }
+    }
+
+    let state = loadState(), currentView = 'today', currentFilter = 'all', currentCategory = 'All', currentEnergy = 'all', currentContext = 'Any', routineQueue = [], routineIdx = 0;
+    let modalEditingHabitId = null, modalSchedule = [...ALL_DAYS], lastCheckedId = null;
+    const todayDate = new Date();
+    let calYear = todayDate.getFullYear(), calMonth = todayDate.getMonth(), selectedDayKey = getTodayKey(), selectedMood = '';
+    let chart30Day = null, chartWeekday = null, chartCategory = null;
+    let timerDurationSec = 25 * 60, timerRemainingSec = 25 * 60, timerInterval = null, timerRunning = false;
+
+    function getLogCount(h, d) { return Number(h.logs[d]) || 0; }
+    function isDoneOnDate(h, d) { return getLogCount(h, d) >= h.target; }
+    function isScheduledOnDate(h, d) { return h.schedule.includes(parseDateKey(d).getDay()); }
+
+    function isDateFrozen(dateKey) {
+      return Array.isArray(state.frozenDates) && state.frozenDates.includes(dateKey);
+    }
+
+    function applyStreakFreezes() {
+      if ((state.streakFreezes || 0) <= 0) return;
+      const yesterday = shiftDateKey(getTodayKey(), -1);
+      if (isDateFrozen(yesterday)) return;
+      const hadMissedScheduled = state.habits.some((h) => {
+        if (!isScheduledOnDate(h, yesterday) || isDoneOnDate(h, yesterday)) return false;
+        // Only protect if the habit had an active streak ending 2 days ago
+        const twoDaysAgo = shiftDateKey(yesterday, -1);
+        return isDoneOnDate(h, twoDaysAgo);
+      });
+      if (hadMissedScheduled) {
+        state.streakFreezes -= 1;
+        if (!Array.isArray(state.frozenDates)) state.frozenDates = [];
+        state.frozenDates.push(yesterday);
+        recordTx('Streak Freeze protected yesterday', 0, 'spend');
+        saveState();
+        showToast('Streak Freeze used to protect yesterday');
+      }
+    }
+
+    function getStreak(h) {
+      let c = getTodayKey();
+      if (!isDoneOnDate(h, c)) c = shiftDateKey(c, -1);
+      let s = 0, g = 0;
+      while (g++ < 400) {
+        if (isDoneOnDate(h, c)) { s++; c = shiftDateKey(c, -1); }
+        else if (!isScheduledOnDate(h, c) || isDateFrozen(c)) c = shiftDateKey(c, -1);
+        else break;
+      }
+      return s;
+    }
+
+    function getBestStreakForHabit(h) {
+      const keys = Object.keys(h.logs).filter((k) => isDoneOnDate(h, k)).sort();
+      if (!keys.length) return 0;
+      let best = 1, run = 1;
+      for (let i = 1; i < keys.length; i++) {
+        let step = shiftDateKey(keys[i - 1], 1);
+        while (step < keys[i] && (!isScheduledOnDate(h, step) || isDateFrozen(step))) step = shiftDateKey(step, 1);
+        if (step === keys[i]) { run++; best = Math.max(best, run); } else run = 1;
+      }
+      return best;
+    }
+
+    function getTotalCheckins() {
+      let t = 0; state.habits.forEach((h) => Object.keys(h.logs).forEach((k) => { if (isDoneOnDate(h, k)) t++; })); return t;
+    }
+    function getBestEverStreak() { return state.habits.reduce((m, h) => Math.max(m, getBestStreakForHabit(h)), 0); }
+    function getBestCurrentStreak() { return state.habits.reduce((m, h) => Math.max(m, getStreak(h)), 0); }
+    function getJournalEntryCount() { return Object.values(state.journal).filter((e) => e && ((e.note && e.note.trim()) || e.mood)).length; }
+
+    const DAILY_HABIT_XP_CAP = 120;
+
+    function resetDailyXpIfNeeded() {
+      const tk = getTodayKey();
+      if (state.dailyXpDate !== tk) {
+        state.dailyXpDate = tk;
+        state.dailyXpEarned = 0;
+      }
+    }
+
+    function getDailyXpEarned() {
+      resetDailyXpIfNeeded();
+      return state.dailyXpEarned || 0;
+    }
+
+    function isBoostActive() {
+      return state.boostDate === getTodayKey();
+    }
+
+    function awardXp(amount, { isHabit = false, reason = '' } = {}) {
+      resetDailyXpIfNeeded();
+      if (amount <= 0) return { xpGained: 0, tokensGained: 0, capped: false };
+      let grant = amount;
+      let capped = false;
+      if (isHabit) {
+        const room = Math.max(0, DAILY_HABIT_XP_CAP - state.dailyXpEarned);
+        if (room <= 0) return { xpGained: 0, tokensGained: 0, capped: true };
+        if (grant > room) { grant = room; capped = true; }
+        state.dailyXpEarned += grant;
+      }
+      const tokenGain = isBoostActive() ? grant * 2 : grant;
+      state.xp = (state.xp || 0) + grant;
+      state.tokens = (state.tokens || 0) + tokenGain;
+      recordTx(reason || 'Habit completed', tokenGain, 'earn');
+      if (reason) showToast(isBoostActive() ? `+${grant} XP · +${tokenGain} tokens (2×) · ${reason}` : `+${grant} XP · ${reason}`);
+      return { xpGained: grant, tokensGained: tokenGain, capped };
+    }
+
+    function tryClaimHabitXp(habit, dateKey) {
+      const tk = getTodayKey();
+      if (dateKey !== tk) {
+        showToast('Backfill logged · no XP for past days');
+        return;
+      }
+      const claimKey = `${habit.id}:${dateKey}`;
+      if (state.xpClaimedKeys.includes(claimKey)) {
+        showToast('Already earned XP for this today');
+        return;
+      }
+      const streak = getStreak(habit);
+      const mult = streak >= 7 ? 1.5 : (streak >= 3 ? 1.25 : 1);
+      const base = Math.round(20 * mult);
+      const res = awardXp(base, { isHabit: true, reason: mult > 1 ? `${habit.name} (${mult}×)` : habit.name });
+      state.xpClaimedKeys.push(claimKey);
+      if (res.capped && res.xpGained === 0) {
+        showToast('Daily 120 XP cap reached (streak still saved)');
+      }
+    }
+
+    function recordTx(label, delta, type = 'earn') {
+      if (!Array.isArray(state.txLog)) state.txLog = [];
+      const now = new Date();
+      state.txLog.unshift({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        date: getTodayKey(),
+        time: now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+        label: String(label || 'Activity'),
+        delta: Number(delta) || 0,
+        type
+      });
+      if (state.txLog.length > 60) state.txLog = state.txLog.slice(0, 60);
+    }
+
+    function renderTxHistory() {
+      const ul = document.getElementById('tx-history-list');
+      const countEl = document.getElementById('tx-count-label');
+      if (!ul || !countEl) return;
+      const items = Array.isArray(state.txLog) ? state.txLog : [];
+      countEl.textContent = `${items.length} ${items.length === 1 ? 'entry' : 'entries'}`;
+      ul.innerHTML = '';
+      if (!items.length) {
+        ul.innerHTML = '<li class="text-[12px] ink-faint py-3 text-center">No transactions yet. Complete a habit today to earn tokens.</li>';
+        return;
+      }
+      items.slice(0, 25).forEach((tx) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-2 py-2 text-[12px]';
+        const isEarn = tx.delta >= 0;
+        li.innerHTML = `
+          <div class="min-w-0">
+            <p class="font-semibold truncate">${escapeHtml(tx.label)}</p>
+            <p class="font-mono text-[10px] ink-faint">${tx.date} · ${tx.time}</p>
+          </div>
+          <span class="font-mono text-[11.5px] font-bold shrink-0 ${isEarn ? 'done-text' : 'amber-text'}">
+            ${isEarn ? '+' : ''}${tx.delta}
+          </span>
+        `;
+        ul.appendChild(li);
+      });
+    }
+
+    function renderReminderUI() {
+      const btn = document.getElementById('reminder-toggle-btn');
+      const timeIn = document.getElementById('reminder-time-input');
+      const status = document.getElementById('reminder-status-text');
+      if (!btn || !timeIn || !status) return;
+      const r = state.reminder || { enabled: false, time: '09:00', lastFiredDate: '' };
+      timeIn.value = r.time || '09:00';
+      btn.textContent = r.enabled ? 'On' : 'Off';
+      btn.className = r.enabled
+        ? 'btn-primary px-3.5 py-1.5 rounded-xl text-[12px] font-semibold cursor-pointer active:scale-95'
+        : 'surface-flat border hairline px-3.5 py-1.5 rounded-xl text-[12px] font-semibold cursor-pointer active:scale-95';
+      status.textContent = r.enabled ? `Scheduled daily at ${r.time}` : 'Off — set a check-in time';
+    }
+
+    function fireReminder(isTest = false) {
+      const tk = getTodayKey();
+      const left = state.habits.filter((h) => isScheduledOnDate(h, tk) && !isDoneOnDate(h, tk)).length;
+      const msg = isTest
+        ? `Reminder preview: ${left} ${left === 1 ? 'habit' : 'habits'} left today.`
+        : (left > 0 ? `Daily check-in: ${left} ${left === 1 ? 'habit' : 'habits'} left today.` : 'Daily check-in: Clean sweep already complete!');
+      playChime();
+      showToast(msg);
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('Cadence', { body: msg });
+        }
+      } catch {}
+    }
+
+    function checkDailyReminder() {
+      if (!state.reminder || !state.reminder.enabled) return;
+      const tk = getTodayKey();
+      if (state.reminder.lastFiredDate === tk) return;
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      if (hhmm === state.reminder.time) {
+        state.reminder.lastFiredDate = tk;
+        saveState();
+        fireReminder(false);
+      }
+    }
+
+    function computeTotalXp() {
+      return state.xp || 0;
+    }
+
+    function getLevelInfo(xp) {
+      const level = Math.floor(Math.sqrt(xp / 100)) + 1;
+      const floor = (level - 1) * (level - 1) * 100, next = level * level * 100;
+      const percent = Math.min(100, Math.round(((xp - floor) / (next - floor)) * 100));
+      return { level, rank: LEVEL_RANKS[Math.min(LEVEL_RANKS.length - 1, level - 1)], xp, percent, nextLevelFloor: next };
+    }
+
+    const ACHIEVEMENTS = [
+      { id: 'first_step', icon: 'check', tone: 'accent-soft', title: 'First step', desc: 'Complete your first habit', progress: () => [Math.min(1, getTotalCheckins()), 1] },
+      { id: 'spark_3', icon: 'flame', tone: 'amber-soft', title: '3-day run', desc: 'Keep a 3-day streak', progress: () => [Math.min(3, getBestEverStreak()), 3] },
+      { id: 'streak_7', icon: 'zap', tone: 'amber-soft', title: 'Full week', desc: 'Reach a 7-day streak', progress: () => [Math.min(7, getBestEverStreak()), 7] },
+      { id: 'perfect_day', icon: 'sun', tone: 'done-soft done-text', title: 'Clean sweep', desc: 'Finish all scheduled habits in a day', progress: () => [Math.min(1, state.perfectDaysClaimed.length), 1] },
+      { id: 'checkins_10', icon: 'target', tone: 'xp-soft', title: '10 check-ins', desc: 'Log 10 habit completions', progress: () => [Math.min(10, getTotalCheckins()), 10] },
+      { id: 'checkins_50', icon: 'layers', tone: 'xp-soft', title: '50 check-ins', desc: 'Log 50 habit completions', progress: () => [Math.min(50, getTotalCheckins()), 50] },
+      { id: 'focus_1', icon: 'timer', tone: 'accent-soft', title: 'Deep work', desc: 'Finish 1 focus session', progress: () => [Math.min(1, state.focus.sessions), 1] },
+      { id: 'journal_1', icon: 'book-open', tone: 'amber-soft', title: 'Reflection', desc: 'Save a mood or daily note', progress: () => [Math.min(1, getJournalEntryCount()), 1] },
+      { id: 'builder_5', icon: 'list', tone: 'done-soft done-text', title: 'Routine builder', desc: 'Track 5 habits at once', progress: () => [Math.min(5, state.habits.length), 5] },
+      { id: 'explorer_3', icon: 'compass', tone: 'xp-soft', title: 'Balanced', desc: 'Use 3 or more categories', progress: () => [Math.min(3, new Set(state.habits.map((h) => h.category)).size), 3] }
+    ];
+
+    function showToast(msg) {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast-enter rounded-full px-4 py-1.5 text-[12px] font-semibold shadow-lg bg-slate-900 text-white dark:bg-white dark:text-slate-900';
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.2s'; setTimeout(() => el.remove(), 200); }, 2100);
+    }
+
+    function checkGamification(prevLevel) {
+      const tk = getTodayKey(), sched = state.habits.filter((h) => isScheduledOnDate(h, tk));
+      if (sched.length > 0 && sched.every((h) => isDoneOnDate(h, tk)) && !state.perfectDaysClaimed.includes(tk)) {
+        state.perfectDaysClaimed.push(tk); awardXp(50, { isHabit: false, reason: 'Clean sweep' });
+      }
+      ACHIEVEMENTS.forEach((a) => {
+        const [v, m] = a.progress();
+        if (v >= m && !state.unlockedAchievements.includes(a.id)) {
+          state.unlockedAchievements.push(a.id); showToast(`Unlocked: ${a.title}`);
+        }
+      });
+      const ni = getLevelInfo(computeTotalXp());
+      if (prevLevel !== undefined && ni.level > prevLevel) showToast(`Level ${ni.level} · ${ni.rank}`);
+    }
+
+    function applyTheme(t) {
+      const dark = t === 'dark';
+      document.documentElement.classList.toggle('dark', dark);
+      document.getElementById('meta-theme-color').setAttribute('content', dark ? '#0C0E12' : '#F3F1EB');
+      document.getElementById('theme-toggle-btn').innerHTML = `<i data-lucide="${dark ? 'sun' : 'moon'}" class="w-4 h-4"></i>`;
+      document.getElementById('settings-theme-btn').textContent = dark ? 'Light mode' : 'Dark mode';
+      refreshIcons();
+      if (currentView === 'stats') renderStatsCharts();
+    }
+    function loadTheme() { try { return localStorage.getItem(THEME_KEY) || 'light'; } catch { return 'light'; } }
+    function saveTheme(t) { try { localStorage.setItem(THEME_KEY, t); } catch {} }
+    function toggleTheme() { const n = document.documentElement.classList.contains('dark') ? 'light' : 'dark'; applyTheme(n); saveTheme(n); }
+
+    function applyAccent(a) {
+      VALID_ACCENTS.forEach((x) => { if (x !== 'teal') document.documentElement.classList.remove(`theme-${x}`); });
+      if (a && a !== 'teal') document.documentElement.classList.add(`theme-${a}`);
+      document.querySelectorAll('.accent-swatch').forEach((btn) => {
+        const id = btn.dataset.accent;
+        const unlocked = state.unlockedThemes.includes(id);
+        const act = id === a;
+        btn.classList.toggle('accent-soft', act);
+        btn.classList.toggle('opacity-50', !unlocked);
+        btn.style.borderColor = act ? 'var(--accent)' : 'var(--border)';
+        btn.title = unlocked ? `Use ${id}` : 'Locked — unlock in Milestones Shop';
+      });
+      if (currentView === 'stats') renderStatsCharts();
+    }
+
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('.view-section').forEach((s) => s.classList.toggle('hidden', s.id !== `view-${view}`));
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const act = btn.dataset.view === view;
+        btn.className = `tab-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl cursor-pointer active:scale-95 transition-transform ${
+          act ? 'accent-text' : 'ink-faint'
+        }`;
+      });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (view === 'calendar') renderCalendar();
+      if (view === 'stats') renderStats();
+      if (view === 'focus') renderFocusHabitOptions();
+      if (view === 'achievements') renderAchievements();
+      refreshIcons();
+    }
+
+    function renderProfileSummary() {
+      const tokens = state.tokens || 0;
+      const daily = getDailyXpEarned();
+      document.getElementById('top-xp-pill').textContent = String(tokens);
+      document.getElementById('kpi-best-streak').textContent = `${getBestCurrentStreak()}d`;
+      document.getElementById('kpi-total-xp').textContent = `${tokens}`;
+      const capEl = document.getElementById('kpi-daily-cap');
+      if (capEl) capEl.textContent = `${daily}/${DAILY_HABIT_XP_CAP} XP`;
+    }
+
+    // Dynamic Suggestion Catalog & Engine
+    const SUGGESTION_CATALOG = [
+      // Health
+      { key: 'water', name: 'Drink water', category: 'Health', targetByBudget: { quick: 6, balanced: 8, deep: 10 }, unit: 'glasses', schedule: [0,1,2,3,4,5,6], levels: ['beginner', 'intermediate', 'advanced'], reason: 'Daily energy' },
+      { key: 'sleep', name: 'Lights out on time', category: 'Health', targetByBudget: { quick: 1, balanced: 1, deep: 1 }, unit: '', schedule: [0,1,2,3,4,5,6], levels: ['beginner', 'intermediate', 'advanced'], reason: 'Better sleep' },
+      { key: 'veggies', name: 'Eat fruit or greens', category: 'Health', targetByBudget: { quick: 1, balanced: 2, deep: 3 }, unit: 'servings', schedule: [0,1,2,3,4,5,6], levels: ['beginner', 'intermediate'], reason: 'Quick nutrition' },
+      { key: 'no_screens', name: 'No phone in bed', category: 'Health', targetByBudget: { quick: 1, balanced: 1, deep: 1 }, unit: '', schedule: [0,1,2,3,4,5,6], levels: ['intermediate', 'advanced'], reason: 'Winds down faster' },
+
+      // Fitness
+      { key: 'walk', name: 'Go for a walk', category: 'Fitness', targetByBudget: { quick: 10, balanced: 20, deep: 35 }, unit: 'min', schedule: [0,1,2,3,4,5,6], levels: ['beginner', 'intermediate', 'advanced'], reason: 'Low-friction move' },
+      { key: 'stretch', name: 'Stretch & mobility', category: 'Fitness', targetByBudget: { quick: 5, balanced: 10, deep: 20 }, unit: 'min', schedule: [0,1,2,3,4,5,6], levels: ['beginner', 'intermediate'], reason: 'Loosen up' },
+      { key: 'workout', name: 'Strength workout', category: 'Fitness', targetByBudget: { quick: 15, balanced: 30, deep: 45 }, unit: 'min', schedule: [1,3,5], levels: ['intermediate', 'advanced'], reason: '3× weekly plan' },
+      { key: 'pushups', name: 'Bodyweight reps', category: 'Fitness', targetByBudget: { quick: 15, balanced: 30, deep: 50 }, unit: 'reps', schedule: [1,2,4,5], levels: ['beginner', 'intermediate', 'advanced'], reason: 'Fast strength' },
+
+      // Study
+      { key: 'read', name: 'Read a book', category: 'Study', targetByBudget: { quick: 10, balanced: 20, deep: 40 }, unit: 'min', schedule: [0,1,2,3,4,5,6], levels: ['beginner', 'intermediate', 'advanced'], reason: 'Build focus' },
+      { key: 'review', name: 'Review flashcards', category: 'Study', targetByBudget: { quick: 10, balanced: 20, deep: 30 }, unit: 'cards', schedule: [1,2,3,4,5], levels: ['beginner', 'intermediate', 'advanced'], reason: 'Weekday lock-in' },
+      { key: 'deep_study', name: 'Focused study block', category: 'Study', targetByBudget: { quick: 15, balanced: 30, deep: 60 }, unit: 'min', schedule: [1,2,3,4,5], levels: ['intermediate', 'advanced'], reason: 'Deep work' },
+      { key: 'practice', name: 'Skill practice', category: 'Study', targetByBudget: { quick: 10, balanced: 25, deep: 45 }, unit: 'min', schedule: [1,3,5,6], levels: ['beginner', 'intermediate', 'advanced'], reason: 'Steady reps' },
+
+      // Mind
+      { key: 'breathe', name: 'Deep breathing', category: 'Mind', targetByBudget: { quick: 2, balanced: 5, deep: 10 }, unit: 'min', schedule: [0,1,2,3,4,5,6], levels: ['beginner', 'intermediate', 'advanced'], reason: 'Instant reset' },
+      { key: 'journal', name: 'Write 3 quick lines', category: 'Mind', targetByBudget: { quick: 1, balanced: 1, deep: 1 }, unit: '', schedule: [0,1,2,3,4,5,6], levels: ['beginner', 'intermediate'], reason: 'Clear your head' },
+      { key: 'meditate', name: 'Mindful sit', category: 'Mind', targetByBudget: { quick: 5, balanced: 10, deep: 20 }, unit: 'min', schedule: [0,1,2,3,4,5,6], levels: ['intermediate', 'advanced'], reason: 'Calm attention' },
+      { key: 'gratitude', name: 'Evening recap', category: 'Mind', targetByBudget: { quick: 1, balanced: 1, deep: 1 }, unit: '', schedule: [0,1,2,3,4,5,6], levels: ['beginner', 'intermediate', 'advanced'], reason: 'End day well' },
+
+      // Personal
+      { key: 'tidy', name: '5-minute desk tidy', category: 'Personal', targetByBudget: { quick: 5, balanced: 10, deep: 15 }, unit: 'min', schedule: [0,1,2,3,4,5,6], levels: ['beginner', 'intermediate'], reason: 'Clean space' },
+      { key: 'plan', name: 'Plan tomorrow', category: 'Personal', targetByBudget: { quick: 1, balanced: 1, deep: 1 }, unit: '', schedule: [0,1,2,3,4], levels: ['beginner', 'intermediate', 'advanced'], reason: 'Smooth mornings' },
+      { key: 'inbox', name: 'Clear messages', category: 'Personal', targetByBudget: { quick: 1, balanced: 1, deep: 1 }, unit: '', schedule: [1,2,3,4,5], levels: ['intermediate', 'advanced'], reason: 'Stay on top' },
+      { key: 'outside', name: 'Get sunlight outside', category: 'Personal', targetByBudget: { quick: 5, balanced: 15, deep: 25 }, unit: 'min', schedule: [0,1,2,3,4,5,6], levels: ['beginner', 'intermediate', 'advanced'], reason: 'Mood boost' }
+    ];
+
+    function getRecommendedTasks(quizConfig = state.quiz, excludeExisting = true) {
+      const focuses = (quizConfig && Array.isArray(quizConfig.focuses) && quizConfig.focuses.length > 0)
+        ? quizConfig.focuses
+        : ['Health', 'Study', 'Fitness'];
+      const budget = (quizConfig && quizConfig.timeBudget) || 'balanced';
+      const exp = (quizConfig && quizConfig.experience) || 'beginner';
+      const existingNames = new Set(state.habits.map((h) => h.name.toLowerCase().trim()));
+
+      return SUGGESTION_CATALOG
+        .filter((item) => !excludeExisting || !existingNames.has(item.name.toLowerCase().trim()))
+        .map((item) => {
+          let score = 0;
+          if (focuses.includes(item.category)) score += 10;
+          if (item.levels.includes(exp)) score += 4;
+          if (exp === 'beginner' && item.schedule.length === 7) score += 2;
+          if (currentCategory !== 'All' && item.category === currentCategory) score += 6;
+          return {
+            ...item,
+            score,
+            target: item.targetByBudget[budget] || 1
+          };
+        })
+        .sort((a, b) => b.score - a.score);
+    }
+
+    function addSuggestedHabit(item) {
+      const prev = getLevelInfo(computeTotalXp()).level;
+      state.habits.push({
+        id: state.nextId++,
+        name: item.name,
+        category: item.category,
+        target: item.target,
+        unit: item.unit,
+        schedule: [...item.schedule],
+        createdAt: getTodayKey(),
+        logs: {}
+      });
+      checkGamification(prev);
+      saveState();
+      renderToday();
+      showToast(`Added · ${item.name}`);
+    }
+
+    function renderSuggestionsStrip() {
+      const sec = document.getElementById('suggestions-section');
+      const strip = document.getElementById('suggestions-strip');
+      if (!sec || !strip) return;
+      const items = getRecommendedTasks(state.quiz, true).slice(0, 6);
+      if (items.length === 0) {
+        sec.classList.add('hidden');
+        return;
+      }
+      sec.classList.remove('hidden');
+      strip.innerHTML = '';
+      items.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'shrink-0 w-[184px] surface border rounded-2xl p-3 flex flex-col justify-between gap-2.5';
+        const targetLabel = item.target > 1 ? `${item.target}${item.unit ? ' ' + item.unit : ''}` : 'Daily check';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="inline-flex items-center gap-1 text-[10px] font-semibold ink-muted">
+                <span class="w-1.5 h-1.5 rounded-full cat-dot-${item.category}"></span>${item.category}
+              </span>
+              <span class="font-mono text-[10px] ink-faint">${targetLabel}</span>
+            </div>
+            <p class="text-[13px] font-semibold leading-snug truncate">${item.name}</p>
+            <p class="text-[11px] ink-faint truncate">${item.reason}</p>
+          </div>
+        `;
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'w-full accent-soft text-[11.5px] font-semibold py-1.5 rounded-lg flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition-transform';
+        addBtn.innerHTML = '<i data-lucide="plus" class="w-3 h-3"></i><span>Add</span>';
+        addBtn.addEventListener('click', () => addSuggestedHabit(item));
+        card.appendChild(addBtn);
+        strip.appendChild(card);
+      });
+    }
+
+    // Quiz Flow Controller
+    let quizStep = 0;
+    let draftQuiz = { focuses: ['Health', 'Study'], timeBudget: 'balanced', experience: 'beginner' };
+    let selectedStarterKeys = new Set();
+
+    function openQuizOverlay() {
+      quizStep = 0;
+      draftQuiz = {
+        focuses: state.quiz && state.quiz.focuses.length ? [...state.quiz.focuses] : ['Health', 'Study'],
+        timeBudget: (state.quiz && state.quiz.timeBudget) || 'balanced',
+        experience: (state.quiz && state.quiz.experience) || 'beginner'
+      };
+      const overlay = document.getElementById('quiz-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      renderQuizStep();
+    }
+
+    function closeQuizOverlay() {
+      const overlay = document.getElementById('quiz-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function renderQuizStep() {
+      const body = document.getElementById('quiz-step-body');
+      const backBtn = document.getElementById('quiz-back-btn');
+      const nextBtn = document.getElementById('quiz-next-btn');
+      const bars = document.getElementById('quiz-progress-bars').children;
+
+      Array.from(bars).forEach((bar, idx) => {
+        bar.className = `h-1 flex-1 rounded-full transition-colors ${idx <= quizStep ? 'accent-fill' : 'surface-subtle'}`;
+      });
+
+      backBtn.classList.toggle('hidden', quizStep === 0);
+      body.innerHTML = '';
+
+      if (quizStep === 0) {
+        nextBtn.textContent = 'Continue';
+        body.innerHTML = `
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-wider accent-text font-semibold">Step 1 of 3</p>
+            <h2 class="font-display text-[26px] font-bold tracking-tight leading-tight mt-1">What do you want to focus on?</h2>
+            <p class="text-[13px] ink-muted mt-1">Pick 1 to 3 areas to personalize your suggested tasks.</p>
+          </div>
+          <div id="quiz-focus-options" class="space-y-2.5 pt-2"></div>
+        `;
+        const focusMeta = [
+          { id: 'Health', sub: 'Water, sleep, nutrition' },
+          { id: 'Fitness', sub: 'Walks, stretching, workouts' },
+          { id: 'Study', sub: 'Reading, flashcards, deep work' },
+          { id: 'Mind', sub: 'Breathing, journaling, calm' },
+          { id: 'Personal', sub: 'Tidying, planning, sunlight' }
+        ];
+        const list = document.getElementById('quiz-focus-options');
+        focusMeta.forEach((f) => {
+          const active = draftQuiz.focuses.includes(f.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-left p-4 rounded-2xl border flex items-center justify-between gap-3 transition-all cursor-pointer active:scale-[0.98] ${
+            active ? 'accent-soft border-[var(--accent)]' : 'surface hairline'
+          }`;
+          btn.innerHTML = `
+            <div class="flex items-center gap-3">
+              <span class="w-3 h-3 rounded-full cat-dot-${f.id}"></span>
+              <div>
+                <p class="text-[15px] font-semibold leading-tight text-[var(--ink)]">${f.id}</p>
+                <p class="text-[12px] ink-muted">${f.sub}</p>
+              </div>
+            </div>
+            <span class="h-5 w-5 rounded-full border-2 flex items-center justify-center ${active ? 'accent-fill border-transparent text-white' : 'border-[var(--border-strong)]'}">
+              ${active ? '<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>' : ''}
+            </span>
+          `;
+          btn.addEventListener('click', () => {
+            if (draftQuiz.focuses.includes(f.id)) {
+              if (draftQuiz.focuses.length > 1) draftQuiz.focuses = draftQuiz.focuses.filter((x) => x !== f.id);
+            } else if (draftQuiz.focuses.length < 3) {
+              draftQuiz.focuses.push(f.id);
+            } else {
+              draftQuiz.focuses.shift();
+              draftQuiz.focuses.push(f.id);
+            }
+            renderQuizStep();
+          });
+          list.appendChild(btn);
+        });
+      } else if (quizStep === 1) {
+        nextBtn.textContent = 'Continue';
+        body.innerHTML = `
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-wider accent-text font-semibold">Step 2 of 3</p>
+            <h2 class="font-display text-[26px] font-bold tracking-tight leading-tight mt-1">How much time do you have daily?</h2>
+            <p class="text-[13px] ink-muted mt-1">We'll scale target sizes to match your schedule.</p>
+          </div>
+          <div id="quiz-budget-options" class="space-y-2.5 pt-2"></div>
+        `;
+        const opts = [
+          { id: 'quick', title: 'Quick · 5–10 min', sub: 'Tiny, low-friction daily wins' },
+          { id: 'balanced', title: 'Balanced · 15–30 min', sub: 'Steady progress without burnout' },
+          { id: 'deep', title: 'Deep · 45+ min', sub: 'Ambitious targets for big goals' }
+        ];
+        const list = document.getElementById('quiz-budget-options');
+        opts.forEach((o) => {
+          const active = draftQuiz.timeBudget === o.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-left p-4 rounded-2xl border transition-all cursor-pointer active:scale-[0.98] ${
+            active ? 'accent-soft border-[var(--accent)]' : 'surface hairline'
+          }`;
+          btn.innerHTML = `<p class="text-[15px] font-semibold text-[var(--ink)]">${o.title}</p><p class="text-[12px] ink-muted mt-0.5">${o.sub}</p>`;
+          btn.addEventListener('click', () => { draftQuiz.timeBudget = o.id; renderQuizStep(); });
+          list.appendChild(btn);
+        });
+      } else if (quizStep === 2) {
+        nextBtn.textContent = 'See my suggestions';
+        body.innerHTML = `
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-wider accent-text font-semibold">Step 3 of 3</p>
+            <h2 class="font-display text-[26px] font-bold tracking-tight leading-tight mt-1">Where are you starting from?</h2>
+            <p class="text-[13px] ink-muted mt-1">This tunes the mix of simple vs. structured routines.</p>
+          </div>
+          <div id="quiz-exp-options" class="space-y-2.5 pt-2"></div>
+        `;
+        const opts = [
+          { id: 'beginner', title: 'Starting fresh', sub: 'Focus on easy habits you can nail daily' },
+          { id: 'intermediate', title: 'Building momentum', sub: 'Ready for mix of daily and scheduled goals' },
+          { id: 'advanced', title: 'Locking in', sub: 'Push deeper targets and weekly splits' }
+        ];
+        const list = document.getElementById('quiz-exp-options');
+        opts.forEach((o) => {
+          const active = draftQuiz.experience === o.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-left p-4 rounded-2xl border transition-all cursor-pointer active:scale-[0.98] ${
+            active ? 'accent-soft border-[var(--accent)]' : 'surface hairline'
+          }`;
+          btn.innerHTML = `<p class="text-[15px] font-semibold text-[var(--ink)]">${o.title}</p><p class="text-[12px] ink-muted mt-0.5">${o.sub}</p>`;
+          btn.addEventListener('click', () => { draftQuiz.experience = o.id; renderQuizStep(); });
+          list.appendChild(btn);
+        });
+      } else {
+        const recs = getRecommendedTasks(draftQuiz, true).slice(0, 6);
+        if (selectedStarterKeys.size === 0 && recs.length > 0) {
+          recs.slice(0, 3).forEach((r) => selectedStarterKeys.add(r.key));
+        }
+        nextBtn.textContent = selectedStarterKeys.size > 0
+          ? `Start with ${selectedStarterKeys.size} ${selectedStarterKeys.size === 1 ? 'habit' : 'habits'}`
+          : 'Continue to app';
+
+        body.innerHTML = `
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-wider accent-text font-semibold">Personalized Plan</p>
+            <h2 class="font-display text-[26px] font-bold tracking-tight leading-tight mt-1">Picked for your goals</h2>
+            <p class="text-[13px] ink-muted mt-1">Tap to pick your starters. Anything unchecked stays in Suggested on Today.</p>
+          </div>
+          <div id="quiz-starter-list" class="space-y-2 pt-2"></div>
+        `;
+        const list = document.getElementById('quiz-starter-list');
+        if (recs.length === 0) {
+          list.innerHTML = '<p class="text-[13px] ink-muted py-4">You already have all our starter suggestions in your list.</p>';
+        }
+        recs.forEach((item) => {
+          const active = selectedStarterKeys.has(item.key);
+          const targetLabel = item.target > 1 ? `${item.target}${item.unit ? ' ' + item.unit : ''}` : 'Daily';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-left p-3.5 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer active:scale-[0.98] transition-all ${
+            active ? 'accent-soft border-[var(--accent)]' : 'surface hairline'
+          }`;
+          btn.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full cat-dot-${item.category} shrink-0"></span>
+              <div class="min-w-0">
+                <p class="text-[14px] font-semibold text-[var(--ink)] truncate">${item.name}</p>
+                <p class="text-[11px] ink-muted">${item.category} · ${targetLabel} · ${item.reason}</p>
+              </div>
+            </div>
+            <span class="h-6 w-6 rounded-lg border-2 flex items-center justify-center shrink-0 ${active ? 'done-fill border-transparent text-white' : 'border-[var(--border-strong)]'}">
+              ${active ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+            </span>
+          `;
+          btn.addEventListener('click', () => {
+            if (selectedStarterKeys.has(item.key)) selectedStarterKeys.delete(item.key);
+            else selectedStarterKeys.add(item.key);
+            renderQuizStep();
+          });
+          list.appendChild(btn);
+        });
+      }
+      refreshIcons();
+    }
+
+    function renderCategoryChips() {
+      const c = document.getElementById('category-chips'); c.innerHTML = '';
+      ['All', ...CATEGORIES].forEach((cat) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const act = currentCategory === cat;
+        btn.className = `shrink-0 inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1.5 rounded-full transition-colors cursor-pointer ${
+          act ? 'accent-soft' : 'surface-flat border hairline ink-muted'
+        }`;
+        if (cat !== 'All') { const dot = document.createElement('span'); dot.className = `w-2 h-2 rounded-full cat-dot-${cat}`; btn.appendChild(dot); }
+        const lbl = document.createElement('span'); lbl.textContent = cat; btn.appendChild(lbl);
+        btn.addEventListener('click', () => { currentCategory = cat; renderToday(); });
+        c.appendChild(btn);
+      });
+    }
+
+    const SEASONAL_CHALLENGES = [
+      { id: 'ch_morning', title: 'No-Scroll Mornings', desc: 'Hit any morning/mind habit 14 days', goal: 14, rewardTheme: 'aurora', rewardLabel: 'Aurora Theme', category: 'Mind' },
+      { id: 'ch_move', title: '10k Movement Run', desc: 'Log 10 Fitness or Health check-ins', goal: 10, rewardTheme: 'sunset', rewardLabel: 'Sunset Theme', category: 'Fitness' },
+      { id: 'ch_focus', title: 'Daily Page Club', desc: 'Complete 5 Study check-ins', goal: 5, rewardTheme: null, rewardLabel: '+100 Tokens', category: 'Study' }
+    ];
+
+    function getConsecutiveMisses(h) {
+      const startKey = (h.createdAt && /^\d{4}-\d{2}-\d{2}$/.test(h.createdAt)) ? h.createdAt : getTodayKey();
+      let misses = 0;
+      let cursor = shiftDateKey(getTodayKey(), -1);
+      for (let i = 0; i < 14; i++) {
+        if (cursor < startKey) break;
+        if (isScheduledOnDate(h, cursor) && !isDateFrozen(cursor)) {
+          if (isDoneOnDate(h, cursor)) break;
+          misses++;
+        }
+        cursor = shiftDateKey(cursor, -1);
+      }
+      return misses;
+    }
+
+    function isReadyToScaleUp(h) {
+      if (h.target < 2) return false;
+      const days = getLastNDays(7);
+      const sched = days.filter((d) => isScheduledOnDate(h, d.key));
+      return sched.length >= 5 && sched.every((d) => isDoneOnDate(h, d.key));
+    }
+
+    function renderFilterPills() {
+      document.querySelectorAll('.energy-pill').forEach((b) => {
+        const act = b.dataset.energy === currentEnergy;
+        b.className = `energy-pill text-[11px] font-semibold px-2 py-1 rounded-lg cursor-pointer ${act ? 'accent-soft' : 'ink-faint'}`;
+      });
+      document.querySelectorAll('.ctx-pill').forEach((b) => {
+        const act = b.dataset.context === currentContext;
+        b.className = `ctx-pill text-[11px] font-semibold px-2 py-1 rounded-lg cursor-pointer ${act ? 'accent-soft' : 'ink-faint'}`;
+      });
+    }
+
+    function parseQuickCommand(raw) {
+      const text = raw.trim().toLowerCase();
+      if (!text) return;
+      const numMatch = text.match(/(\d+)/);
+      const amount = numMatch ? Math.max(1, Number(numMatch[1])) : 1;
+      const match = state.habits.find((h) => {
+        const name = h.name.toLowerCase();
+        return text.includes(name) || name.split(' ').some((w) => w.length > 2 && text.includes(w));
+      });
+      if (!match) {
+        showToast('No matching habit found');
+        return;
+      }
+      const tk = getTodayKey();
+      if (match.target > 1) {
+        stepHabitCount(match.id, tk, amount);
+        showToast(`Logged +${amount} on ${match.name}`);
+      } else if (!isDoneOnDate(match, tk)) {
+        if (match.requireFocus) { redirectToFocusProof(match); document.getElementById('cmd-input').value = ''; return; }
+        toggleHabitDate(match.id, tk);
+      } else {
+        showToast(`${match.name} already done today`);
+      }
+      document.getElementById('cmd-input').value = '';
+    }
+
+    function startRoutineRunner() {
+      const tk = getTodayKey();
+      routineQueue = state.habits.filter((h) => isScheduledOnDate(h, tk) && !isDoneOnDate(h, tk));
+      if (!routineQueue.length) {
+        showToast('Everything scheduled today is done!');
+        return;
+      }
+      routineIdx = 0;
+      const m = document.getElementById('routine-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      renderRoutineStep();
+    }
+
+    function renderRoutineStep() {
+      if (routineIdx >= routineQueue.length) {
+        document.getElementById('routine-modal').classList.add('hidden');
+        document.getElementById('routine-modal').classList.remove('flex');
+        showToast('Routine flow complete!');
+        return;
+      }
+      const h = routineQueue[routineIdx];
+      document.getElementById('routine-step-label').textContent = `Step ${routineIdx + 1} of ${routineQueue.length}`;
+      document.getElementById('routine-cat-pill').innerHTML = `<span class="w-2 h-2 rounded-full cat-dot-${h.category}"></span>${h.category}`;
+      document.getElementById('routine-habit-name').textContent = h.name;
+      document.getElementById('routine-habit-target').textContent = h.target > 1 ? `Target: ${h.target}${h.unit ? ' ' + h.unit : ''}` : 'Daily check-in';
+      refreshIcons();
+    }
+
+    function renderSquad() {
+      const list = document.getElementById('squad-list');
+      const lbl = document.getElementById('squad-streak-label');
+      if (!list || !lbl) return;
+      const tk = getTodayKey();
+      const youDone = state.habits.some((h) => isDoneOnDate(h, tk));
+      const you = state.squadMembers.find((m) => m.id === 'you');
+      if (you) you.doneToday = youDone;
+      const allDone = state.squadMembers.length > 0 && state.squadMembers.every((m) => m.doneToday);
+      lbl.textContent = `Group streak: ${allDone ? Math.max(1, getBestCurrentStreak()) : 0}d · Code ${state.squadCode}`;
+      list.innerHTML = '';
+      state.squadMembers.forEach((m) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between py-1.5 px-3 rounded-xl surface-subtle text-[12px]';
+        li.innerHTML = `<span class="font-semibold">${escapeHtml(m.name)}</span>`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = m.doneToday ? 'Checked in' : 'Mark check-in';
+        btn.className = `px-2 py-0.5 rounded-lg text-[10.5px] font-bold cursor-pointer ${m.doneToday ? 'done-soft done-text' : 'accent-soft'}`;
+        btn.addEventListener('click', () => {
+          if (m.id === 'you') { switchView('today'); return; }
+          m.doneToday = !m.doneToday;
+          saveState(); renderSquad();
+        });
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+    }
+
+    function getStakeDaysHit() {
+      if (!state.stake) return 0;
+      const start = state.stake.startDate;
+      let hit = 0;
+      for (let i = 0; i < 7; i++) {
+        const dk = shiftDateKey(start, i);
+        if (state.habits.some((h) => isDoneOnDate(h, dk))) hit++;
+      }
+      return hit;
+    }
+
+    function renderStakesAndChallenges() {
+      // #13 Stakes
+      const body = document.getElementById('stake-body');
+      const badge = document.getElementById('stake-status-badge');
+      if (body && badge) {
+        if (!state.stake) {
+          badge.textContent = 'Idle';
+          body.innerHTML = '<div class="flex gap-2">' +
+            [50, 100, 200].map((amt) => `<button type="button" data-stake="${amt}" class="start-stake-btn flex-1 surface-subtle border hairline py-2 rounded-xl font-mono text-[12px] font-bold cursor-pointer hover:border-[var(--accent)]">Stake ${amt}</button>`).join('') +
+            '</div>';
+          body.querySelectorAll('.start-stake-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const amt = Number(btn.dataset.stake);
+              if ((state.tokens || 0) < amt) { showToast(`Need ${amt} tokens to stake`); return; }
+              state.tokens -= amt;
+              state.stake = { amount: amt, startDate: getTodayKey(), goalDays: 5 };
+              recordTx('Locked Weekly Stake', -amt, 'spend');
+              saveState(); renderProfileSummary(); renderAchievements();
+              showToast(`Staked ${amt} tokens!`);
+            });
+          });
+        } else {
+          const hit = getStakeDaysHit();
+          const won = hit >= state.stake.goalDays;
+          const payout = Math.round(state.stake.amount * 1.5);
+          badge.textContent = won ? 'Ready!' : `${hit}/${state.stake.goalDays}d`;
+          badge.className = `font-mono text-[10px] font-bold px-2 py-0.5 rounded-full ${won ? 'done-soft done-text' : 'amber-soft'}`;
+          body.innerHTML = `
+            <div class="space-y-2.5">
+              <div class="w-full h-2 surface-subtle rounded-full overflow-hidden">
+                <div class="h-full ${won ? 'done-fill' : 'accent-fill'}" style="width:${Math.min(100, Math.round((hit / state.stake.goalDays) * 100))}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[12px]">
+                <span class="ink-muted">Locked: <strong class="font-mono">${state.stake.amount}</strong> · Win: <strong class="font-mono done-text">${payout}</strong></span>
+                <button id="claim-stake-btn" type="button" class="${won ? 'btn-primary' : 'surface-subtle ink-faint'} px-3 py-1 rounded-lg text-[11px] font-bold cursor-pointer">${won ? 'Claim Win' : 'Forfeit'}</button>
+              </div>
+            </div>`;
+          document.getElementById('claim-stake-btn').addEventListener('click', () => {
+            if (won) {
+              state.tokens += payout;
+              recordTx('Won Weekly Stake', payout, 'earn');
+              showToast(`Won +${payout} tokens!`);
+            } else {
+              showToast('Stake forfeited');
+            }
+            state.stake = null;
+            saveState(); renderProfileSummary(); renderAchievements();
+          });
+        }
+      }
+
+      // #15 Seasonal Challenges
+      const grid = document.getElementById('challenges-grid');
+      if (grid) {
+        grid.innerHTML = '';
+        SEASONAL_CHALLENGES.forEach((ch) => {
+          const joined = state.joinedChallenges.includes(ch.id);
+          let count = 0;
+          state.habits.filter((h) => h.category === ch.category).forEach((h) => {
+            count += Object.keys(h.logs).filter((k) => isDoneOnDate(h, k)).length;
+          });
+          const done = count >= ch.goal;
+          const card = document.createElement('div');
+          card.className = 'surface border rounded-2xl p-3.5 space-y-2';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-[13px] font-bold">${ch.title}</p>
+                <p class="text-[11px] ink-muted">${ch.desc} · Reward: ${ch.rewardLabel}</p>
+              </div>
+              <button type="button" class="ch-btn shrink-0 px-3 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${joined ? (done ? 'done-soft done-text' : 'accent-soft') : 'btn-primary'}">
+                ${joined ? (done ? 'Claim' : `${Math.min(count, ch.goal)}/${ch.goal}`) : 'Join'}
+              </button>
+            </div>
+            <div class="w-full h-1.5 surface-subtle rounded-full overflow-hidden">
+              <div class="h-full ${done ? 'done-fill' : 'accent-fill'}" style="width:${Math.min(100, Math.round((count / ch.goal) * 100))}%"></div>
+            </div>`;
+          card.querySelector('.ch-btn').addEventListener('click', () => {
+            if (!joined) {
+              state.joinedChallenges.push(ch.id);
+              saveState(); renderAchievements();
+              showToast(`Joined ${ch.title}`);
+            } else if (done) {
+              if (ch.rewardTheme && !state.unlockedThemes.includes(ch.rewardTheme)) {
+                state.unlockedThemes.push(ch.rewardTheme);
+                state.accent = ch.rewardTheme;
+                applyAccent(ch.rewardTheme);
+                showToast(`Unlocked ${ch.rewardLabel}!`);
+              } else {
+                awardXp(100, { isHabit: false, reason: ch.title });
+              }
+              state.joinedChallenges = state.joinedChallenges.filter((x) => x !== ch.id);
+              saveState(); renderProfileSummary(); renderAchievements();
+            }
+          });
+          grid.appendChild(card);
+        });
+      }
+    }
+
+    function openWrappedModal() {
+      const l7 = getLastNDays(7);
+      let possible = 0, done = 0;
+      const dowCounts = [0,0,0,0,0,0,0];
+      l7.forEach((d) => state.habits.forEach((h) => {
+        if (isScheduledOnDate(h, d.key)) {
+          possible++;
+          if (isDoneOnDate(h, d.key)) { done++; dowCounts[parseDateKey(d.key).getDay()]++; }
+        }
+      }));
+      const rate = possible ? Math.round((done / possible) * 100) : 0;
+      const maxDow = Math.max(...dowCounts);
+      const bestDay = maxDow > 0 ? WEEKDAY_NAMES[dowCounts.indexOf(maxDow)] : '—';
+      document.getElementById('wrapped-rate').textContent = `${rate}%`;
+      document.getElementById('wrapped-checkins').textContent = String(done);
+      document.getElementById('wrapped-streak').textContent = `${getBestCurrentStreak()}d`;
+      document.getElementById('wrapped-day').textContent = bestDay;
+      const m = document.getElementById('wrapped-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function downloadWrappedPng() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 720; canvas.height = 540;
+      const ctx = canvas.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 720, 540);
+      g.addColorStop(0, '#0D9488'); g.addColorStop(1, '#1E3A8A');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 720, 540);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 34px sans-serif'; ctx.fillText('Cadence Weekly Wrapped', 48, 76);
+      ctx.font = 'bold 116px sans-serif'; ctx.fillText(document.getElementById('wrapped-rate').textContent, 48, 235);
+      ctx.font = '24px sans-serif'; ctx.globalAlpha = 0.8; ctx.fillText('COMPLETION RATE (LAST 7 DAYS)', 48, 275);
+      ctx.globalAlpha = 1;
+      ctx.font = 'bold 36px monospace';
+      ctx.fillText(`Check-ins: ${document.getElementById('wrapped-checkins').textContent}`, 48, 385);
+      ctx.fillText(`Top streak: ${document.getElementById('wrapped-streak').textContent}`, 48, 440);
+      ctx.fillText(`Best day: ${document.getElementById('wrapped-day').textContent}`, 48, 495);
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `cadence-wrapped-${getTodayKey()}.png`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      showToast('Wrapped PNG saved');
+    }
+
+    function renderToday() {
+      const tk = getTodayKey();
+      document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      const sched = state.habits.filter((h) => isScheduledOnDate(h, tk));
+      const comp = sched.filter((h) => isDoneOnDate(h, tk)).length;
+      const pct = sched.length ? Math.round((comp / sched.length) * 100) : 0;
+      const circ = 263.89;
+      document.getElementById('hero-ring').style.strokeDashoffset = String(circ - (circ * pct) / 100);
+      document.getElementById('hero-percent').textContent = `${pct}%`;
+      document.getElementById('progress-text').textContent = `${comp}/${sched.length}`;
+
+      const banner = document.getElementById('perfect-day-banner');
+      if (sched.length > 0 && comp === sched.length) {
+        banner.textContent = 'Clean sweep complete (+50 XP).';
+        banner.className = 'text-[12px] font-semibold done-text leading-snug mt-0.5';
+      } else {
+        const left = sched.length - comp;
+        banner.textContent = sched.length === 0 ? 'Rest day — nothing scheduled.' : `${left} left for +50 XP bonus.`;
+        banner.className = 'text-[12px] ink-muted leading-snug mt-0.5';
+      }
+
+      document.querySelectorAll('.filter-tab').forEach((btn) => {
+        const act = btn.dataset.filter === currentFilter;
+        btn.setAttribute('aria-selected', String(act));
+        btn.className = `filter-tab text-[12px] font-semibold py-1.5 rounded-lg transition-all cursor-pointer ${
+          act ? 'surface text-[var(--ink)]' : 'ink-muted'
+        }`;
+      });
+
+      renderFilterPills();
+      renderCategoryChips();
+      renderSuggestionsStrip();
+      renderProfileSummary();
+      const nextTodo = state.habits.find((h) => isScheduledOnDate(h, tk) && !isDoneOnDate(h, tk));
+      const wn = document.getElementById('widget-next-name');
+      if (wn) wn.textContent = nextTodo ? `${nextTodo.name}${nextTodo.target > 1 ? ` (${getLogCount(nextTodo, tk)}/${nextTodo.target})` : ''}` : 'All scheduled habits done!';
+
+      let visible = state.habits.filter((h) => {
+        if (currentCategory !== 'All' && h.category !== currentCategory) return false;
+        if (currentContext !== 'Any' && h.context !== 'Any' && h.context !== currentContext) return false;
+        if (currentEnergy !== 'all' && h.energy !== currentEnergy) return false;
+        const s = isScheduledOnDate(h, tk), d = isDoneOnDate(h, tk);
+        if (currentFilter === 'todo') return s && !d;
+        if (currentFilter === 'done') return d;
+        if (currentFilter === 'off') return !s;
+        return true;
+      });
+      if (currentEnergy === 'low') {
+        visible = [...visible].sort((a, b) => (a.energy === 'low' ? -1 : 1));
+      }
+
+      const list = document.getElementById('habit-list'), empty = document.getElementById('empty-state');
+      list.innerHTML = '';
+      if (!visible.length) {
+        empty.classList.remove('hidden');
+        empty.textContent = state.habits.length ? 'No habits match this filter.' : 'Tap the + button below to add your first habit.';
+        return;
+      }
+      empty.classList.add('hidden');
+
+      const last7 = getLastNDays(7);
+      visible.forEach((h) => {
+        const count = getLogCount(h, tk), done = count >= h.target, isSched = isScheduledOnDate(h, tk), streak = getStreak(h);
+
+        const li = document.createElement('li');
+        li.className = `surface border rounded-2xl p-3.5 cat-stripe-${h.category} transition-opacity ${done ? 'opacity-85' : ''}`;
+
+        const top = document.createElement('div');
+        top.className = 'flex items-center gap-3';
+
+        const check = document.createElement('button');
+        check.type = 'button';
+        check.setAttribute('aria-label', `Toggle ${h.name}`);
+        check.className = `h-7 w-7 rounded-xl border-2 flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 ${
+          done ? 'done-fill border-transparent text-white' : 'border-[var(--border-strong)]'
+        } ${lastCheckedId === h.id ? 'check-pop' : ''}`;
+        if (done) check.innerHTML = '<i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>';
+        check.addEventListener('click', () => {
+          if (h.requireFocus && !done) { redirectToFocusProof(h); return; }
+          try { if (navigator.vibrate) navigator.vibrate(15); } catch {}
+          lastCheckedId = h.id; toggleHabitDate(h.id, tk);
+        });
+
+        const info = document.createElement('div');
+        info.className = 'min-w-0 flex-1 cursor-pointer';
+        info.addEventListener('click', () => openHabitModal(h));
+        const nameEl = document.createElement('p');
+        nameEl.textContent = h.name;
+        nameEl.className = `text-[15px] font-semibold truncate leading-tight ${done ? 'line-through ink-faint' : ''}`;
+        const metaEl = document.createElement('p');
+        metaEl.className = 'text-[11px] ink-muted flex items-center gap-1.5 mt-0.5';
+        metaEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full cat-dot-${h.category}"></span><span>${isSched ? h.category : `${h.category} · Rest`}</span>`;
+        info.appendChild(nameEl); info.appendChild(metaEl);
+
+        const streakBadge = document.createElement('span');
+        streakBadge.className = `inline-flex items-center gap-1 font-mono text-[11px] font-bold px-2 py-1 rounded-lg shrink-0 ${streak > 0 ? 'amber-soft' : 'surface-subtle ink-faint'}`;
+        streakBadge.innerHTML = `<i data-lucide="flame" class="w-3 h-3"></i>${streak}d`;
+
+        top.appendChild(check); top.appendChild(info); top.appendChild(streakBadge);
+        li.appendChild(top);
+
+        if (h.target > 1) {
+          const sRow = document.createElement('div');
+          sRow.className = 'flex items-center justify-between gap-3 mt-3';
+          const track = document.createElement('div');
+          track.className = 'flex-1 h-2 surface-subtle rounded-full overflow-hidden';
+          const fill = document.createElement('div');
+          fill.className = `h-full rounded-full transition-all duration-300 ${done ? 'done-fill' : 'accent-fill'}`;
+          fill.style.width = `${Math.min(100, Math.round((count / h.target) * 100))}%`;
+          track.appendChild(fill);
+
+          const ctrls = document.createElement('div');
+          ctrls.className = 'inline-flex items-center gap-1 surface-subtle border hairline rounded-lg p-0.5 shrink-0';
+          const minus = document.createElement('button');
+          minus.type = 'button'; minus.textContent = '−';
+          minus.className = 'h-7 w-7 rounded-md font-mono font-bold text-sm active:bg-[var(--surface)] cursor-pointer';
+          minus.addEventListener('click', () => stepHabitCount(h.id, tk, -1));
+          const read = document.createElement('span');
+          read.className = 'font-mono text-[11px] font-semibold px-1 tabular-nums';
+          read.textContent = `${count}/${h.target}${h.unit ? ' ' + h.unit : ''}`;
+          const plus = document.createElement('button');
+          plus.type = 'button'; plus.textContent = '+';
+          plus.className = 'h-7 w-7 rounded-md font-mono font-bold text-sm active:bg-[var(--surface)] cursor-pointer';
+          plus.addEventListener('click', () => stepHabitCount(h.id, tk, 1));
+          ctrls.appendChild(minus); ctrls.appendChild(read); ctrls.appendChild(plus);
+          sRow.appendChild(track); sRow.appendChild(ctrls);
+          li.appendChild(sRow);
+        }
+
+        const week = document.createElement('div');
+        week.className = 'grid grid-cols-7 gap-1.5 mt-3 pt-2.5 border-t hairline';
+        last7.forEach((d) => {
+          const dc = getLogCount(h, d.key), dd = dc >= h.target, ds = isScheduledOnDate(h, d.key);
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.textContent = d.label;
+          btn.title = `${d.fullLabel}: ${dc}/${h.target}`;
+          btn.className = `h-7 rounded-lg font-mono text-[11px] font-semibold active:scale-95 transition-transform cursor-pointer ${
+            dd ? 'done-fill text-white' : dc > 0 ? 'bg-teal-200 dark:bg-teal-900/60 text-teal-900 dark:text-teal-200' : ds ? 'surface-subtle ink-faint' : 'border border-dashed hairline ink-faint'
+          } ${d.isToday ? 'ring-2 ring-[var(--xp)] ring-offset-1 ring-offset-[var(--surface)]' : ''}`;
+          btn.addEventListener('click', () => toggleHabitDate(h.id, d.key));
+          week.appendChild(btn);
+        });
+        li.appendChild(week);
+
+        // #6 Smart Failure Analysis nudge
+        const misses = getConsecutiveMisses(h);
+        if (misses >= 3 && !done) {
+          const nudge = document.createElement('div');
+          nudge.className = 'mt-2.5 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg amber-soft text-[11px] font-semibold';
+          nudge.innerHTML = `<span>Missed ${misses}× in a row</span>`;
+          const shrink = document.createElement('button');
+          shrink.type = 'button'; shrink.textContent = h.target > 1 ? 'Shrink target' : 'Reschedule';
+          shrink.className = 'underline cursor-pointer';
+          shrink.addEventListener('click', () => {
+            if (h.target > 1) { h.target = Math.max(1, Math.floor(h.target * 0.7)); saveState(); renderToday(); showToast('Target lowered to help restart!'); }
+            else openHabitModal(h);
+          });
+          nudge.appendChild(shrink);
+          li.appendChild(nudge);
+        } else if (isReadyToScaleUp(h)) {
+          // #9 Dynamic Difficulty Scaling
+          const up = document.createElement('div');
+          up.className = 'mt-2.5 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg xp-soft text-[11px] font-semibold';
+          up.innerHTML = '<span>Perfect week! Ready to level up?</span>';
+          const boost = document.createElement('button');
+          boost.type = 'button'; boost.textContent = '+15%';
+          boost.className = 'underline cursor-pointer font-mono';
+          boost.addEventListener('click', () => {
+            h.target = Math.max(h.target + 1, Math.round(h.target * 1.15));
+            saveState(); renderToday(); showToast(`New target: ${h.target}${h.unit ? ' ' + h.unit : ''}`);
+          });
+          up.appendChild(boost);
+          li.appendChild(up);
+        }
+
+        // #4 Swipe-to-complete / swipe-to-edit wrapper
+        const wrap = document.createElement('div');
+        wrap.className = 'swipe-wrap';
+        const bg = document.createElement('div');
+        bg.className = 'swipe-bg';
+        bg.innerHTML = '<span>Done</span><span>Edit</span>';
+        li.classList.add('swipe-card');
+        let startX = 0, deltaX = 0;
+        li.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; deltaX = 0; }, { passive: true });
+        li.addEventListener('touchmove', (e) => {
+          deltaX = e.touches[0].clientX - startX;
+          if (Math.abs(deltaX) > 12) li.style.transform = `translateX(${Math.max(-90, Math.min(90, deltaX))}px)`;
+        }, { passive: true });
+        li.addEventListener('touchend', () => {
+          li.style.transform = '';
+          if (deltaX > 70) {
+            if (h.requireFocus && !done) { redirectToFocusProof(h); }
+            else { toggleHabitDate(h.id, tk); try { if (navigator.vibrate) navigator.vibrate(20); } catch {} }
+          }
+          else if (deltaX < -70) { openHabitModal(h); }
+          deltaX = 0;
+        });
+        wrap.appendChild(bg);
+        wrap.appendChild(li);
+        list.appendChild(wrap);
+      });
+      lastCheckedId = null;
+      refreshIcons();
+    }
+
+    function toggleHabitDate(id, dk) {
+      const h = state.habits.find((x) => x.id === id); if (!h) return;
+      const prev = getLevelInfo(computeTotalXp()).level;
+      if (isDoneOnDate(h, dk)) {
+        delete h.logs[dk];
+      } else {
+        h.logs[dk] = h.target;
+        tryClaimHabitXp(h, dk);
+      }
+      checkGamification(prev); saveState(); renderToday();
+      if (currentView === 'calendar') renderCalendar();
+    }
+
+    function stepHabitCount(id, dk, delta) {
+      const h = state.habits.find((x) => x.id === id); if (!h) return;
+      const prev = getLevelInfo(computeTotalXp()).level, was = isDoneOnDate(h, dk);
+      const next = Math.max(0, Math.min(h.target, getLogCount(h, dk) + delta));
+      if (!next) delete h.logs[dk]; else h.logs[dk] = next;
+      if (!was && next >= h.target) tryClaimHabitXp(h, dk);
+      checkGamification(prev); saveState(); renderToday();
+    }
+
+    function renderModalWeekdays() {
+      const c = document.getElementById('modal-weekdays'); c.innerHTML = '';
+      WEEKDAY_NAMES.forEach((lbl, dow) => {
+        const act = modalSchedule.includes(dow);
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.textContent = lbl.slice(0, 2);
+        btn.className = `h-9 rounded-lg font-mono text-[11px] font-semibold cursor-pointer ${act ? 'btn-primary' : 'surface-subtle ink-muted'}`;
+        btn.addEventListener('click', () => {
+          if (modalSchedule.includes(dow)) { if (modalSchedule.length > 1) modalSchedule = modalSchedule.filter((x) => x !== dow); }
+          else modalSchedule = [...modalSchedule, dow].sort((a, b) => a - b);
+          renderModalWeekdays();
+        });
+        c.appendChild(btn);
+      });
+    }
+
+    function openHabitModal(h = null) {
+      modalEditingHabitId = h ? h.id : null;
+      document.getElementById('habit-modal-title').textContent = h ? 'Edit habit' : 'New habit';
+      document.getElementById('modal-habit-name').value = h ? h.name : '';
+      document.getElementById('modal-habit-category').value = h ? h.category : 'Health';
+      document.getElementById('modal-habit-target').value = h ? h.target : 1;
+      document.getElementById('modal-habit-unit').value = h ? h.unit : '';
+      document.getElementById('modal-habit-time').value = h ? (h.timeOfDay || 'anytime') : 'anytime';
+      document.getElementById('modal-habit-energy').value = h ? (h.energy || 'medium') : 'medium';
+      document.getElementById('modal-habit-context').value = h ? (h.context || 'Any') : 'Any';
+      document.getElementById('modal-habit-verified').checked = Boolean(h && h.requireFocus);
+      modalSchedule = h ? [...h.schedule] : [...ALL_DAYS];
+      document.getElementById('modal-error').classList.add('hidden');
+      renderModalWeekdays();
+
+      // Add delete button inside form footer when editing
+      const existingDel = document.getElementById('modal-delete-btn');
+      if (existingDel) existingDel.remove();
+      if (h) {
+        const del = document.createElement('button');
+        del.id = 'modal-delete-btn';
+        del.type = 'button';
+        del.textContent = 'Delete habit';
+        del.className = 'w-full text-center text-[12px] font-semibold text-rose-500 pt-1 cursor-pointer';
+        del.addEventListener('click', () => {
+          state.habits = state.habits.filter((x) => x.id !== h.id);
+          saveState(); closeHabitModal(); renderToday(); showToast('Habit deleted');
+        });
+        document.getElementById('habit-modal-form').appendChild(del);
+      }
+
+      const m = document.getElementById('habit-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      refreshIcons();
+      setTimeout(() => document.getElementById('modal-habit-name').focus(), 40);
+    }
+
+    function closeHabitModal() {
+      const m = document.getElementById('habit-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      modalEditingHabitId = null;
+    }
+
+    function renderCalendar() {
+      const dt = new Date(calYear, calMonth, 1);
+      document.getElementById('cal-month-label').textContent = dt.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+      const g = document.getElementById('calendar-grid'); g.innerHTML = '';
+      for (let i = 0; i < dt.getDay(); i++) g.appendChild(document.createElement('div'));
+      const days = new Date(calYear, calMonth + 1, 0).getDate();
+      for (let day = 1; day <= days; day++) {
+        const k = formatDateKey(new Date(calYear, calMonth, day));
+        const s = state.habits.filter((h) => isScheduledOnDate(h, k));
+        const d = s.filter((h) => isDoneOnDate(h, k)).length;
+        const r = s.length ? d / s.length : 0;
+        const hasJ = Boolean(state.journal[k] && (state.journal[k].note || state.journal[k].mood));
+        let cls = 'surface-subtle ink-muted';
+        if (d > 0 && r < 0.5) cls = 'bg-teal-200 dark:bg-teal-900/60 text-teal-950 dark:text-teal-200';
+        else if (r >= 0.5 && r < 1) cls = 'bg-teal-400 dark:bg-teal-700 text-white';
+        else if (r === 1 && s.length > 0) cls = 'done-fill text-white';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `aspect-square rounded-lg flex items-center justify-center font-mono text-[12px] font-semibold relative active:scale-95 cursor-pointer ${cls} ${k === selectedDayKey ? 'ring-2 ring-[var(--xp)] ring-offset-1 ring-offset-[var(--surface)]' : ''}`;
+        btn.textContent = String(day);
+        if (hasJ) { const dot = document.createElement('span'); dot.className = 'w-1 h-1 rounded-full bg-amber-400 absolute bottom-1'; btn.appendChild(dot); }
+        btn.addEventListener('click', () => { selectedDayKey = k; renderCalendar(); });
+        g.appendChild(btn);
+      }
+      renderSelectedDayPanel();
+    }
+
+    function renderSelectedDayPanel() {
+      const dt = parseDateKey(selectedDayKey);
+      document.getElementById('selected-day-title').textContent = dt.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+      const s = state.habits.filter((h) => isScheduledOnDate(h, selectedDayKey));
+      const d = s.filter((h) => isDoneOnDate(h, selectedDayKey)).length;
+      document.getElementById('selected-day-subtitle').textContent = `${d}/${s.length} scheduled complete`;
+      const entry = state.journal[selectedDayKey] || { mood: '', note: '' };
+      selectedMood = entry.mood || '';
+      document.getElementById('journal-note').value = entry.note || '';
+
+      const mp = document.getElementById('mood-picker'); mp.innerHTML = '';
+      MOODS.forEach((m) => {
+        const act = selectedMood === m.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `py-2 rounded-lg border text-[11px] font-semibold flex flex-col items-center gap-1 cursor-pointer ${act ? 'accent-soft border-[var(--accent)]' : 'surface-flat hairline ink-muted'}`;
+        btn.innerHTML = `<span class="w-2 h-2 rounded-full ${m.dot}"></span><span>${m.label}</span>`;
+        btn.addEventListener('click', () => {
+          selectedMood = selectedMood === m.id ? '' : m.id;
+          Array.from(mp.children).forEach((b, i) => {
+            const a = selectedMood === MOODS[i].id;
+            b.className = `py-2 rounded-lg border text-[11px] font-semibold flex flex-col items-center gap-1 cursor-pointer ${a ? 'accent-soft border-[var(--accent)]' : 'surface-flat hairline ink-muted'}`;
+          });
+        });
+        mp.appendChild(btn);
+      });
+
+      const ul = document.getElementById('selected-day-habits'); ul.innerHTML = '';
+      state.habits.forEach((h) => {
+        const dd = isDoneOnDate(h, selectedDayKey);
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-2 text-[13px] py-1';
+        const lbl = document.createElement('span'); lbl.textContent = h.name; lbl.className = dd ? 'done-text font-semibold truncate' : 'ink-muted truncate';
+        const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = dd ? 'Done' : 'Log';
+        btn.className = `px-3 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${dd ? 'done-soft done-text' : 'surface-subtle ink-muted'}`;
+        btn.addEventListener('click', () => toggleHabitDate(h.id, selectedDayKey));
+        li.appendChild(lbl); li.appendChild(btn); ul.appendChild(li);
+      });
+    }
+
+    function renderStats() {
+      document.getElementById('stat-total-checkins').textContent = String(getTotalCheckins());
+      document.getElementById('stat-best-ever').textContent = `${getBestEverStreak()}d`;
+      document.getElementById('stat-focus-count').textContent = String(state.focus.sessions);
+      const l7 = getLastNDays(7); let p = 0, d = 0;
+      l7.forEach((day) => state.habits.forEach((h) => { if (isScheduledOnDate(h, day.key)) { p++; if (isDoneOnDate(h, day.key)) d++; } }));
+      document.getElementById('stat-7day-rate').textContent = `${p ? Math.round((d / p) * 100) : 0}%`;
+
+      const hm = document.getElementById('activity-heatmap'); hm.innerHTML = '';
+      getLastNDays(84).forEach((day) => {
+        const s = state.habits.filter((h) => isScheduledOnDate(h, day.key));
+        const dn = s.filter((h) => isDoneOnDate(h, day.key)).length;
+        const r = s.length ? dn / s.length : 0;
+        let bg = 'surface-subtle';
+        if (dn > 0 && r < 0.5) bg = 'bg-teal-200 dark:bg-teal-900/60';
+        else if (r >= 0.5 && r < 1) bg = 'bg-teal-400 dark:bg-teal-700';
+        else if (r === 1 && s.length > 0) bg = 'done-fill';
+        const c = document.createElement('div'); c.className = `w-3 h-3 rounded-[3px] ${bg}`; c.title = `${day.fullLabel}: ${dn}/${s.length}`;
+        hm.appendChild(c);
+      });
+
+      const board = document.getElementById('streak-leaderboard'); board.innerHTML = '';
+      const ranked = [...state.habits].map((h) => ({ name: h.name, cat: h.category, cur: getStreak(h), best: getBestStreakForHabit(h) })).sort((a, b) => b.best - a.best || b.cur - a.cur);
+      ranked.forEach((it, i) => {
+        const li = document.createElement('li'); li.className = 'flex items-center justify-between gap-2 text-[12px] py-2 px-3 rounded-xl surface-subtle';
+        li.innerHTML = `<span class="flex items-center gap-2 font-semibold truncate"><span class="font-mono ink-faint">${i + 1}</span><span class="w-2 h-2 rounded-full cat-dot-${it.cat}"></span><span>${escapeHtml(it.name)}</span></span><span class="font-mono text-[11px] font-bold amber-text shrink-0">${it.cur}d · ${it.best}d</span>`;
+        board.appendChild(li);
+      });
+      renderSquad();
+      renderStatsCharts();
+    }
+
+    function renderStatsCharts() {
+      if (typeof Chart !== 'function') return;
+      const styles = getComputedStyle(document.documentElement), isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(20,22,26,0.06)';
+      const tickColor = styles.getPropertyValue('--ink-muted').trim() || '#5F6470';
+      const accentHex = styles.getPropertyValue('--accent').trim() || '#0D9488';
+
+      const l30 = getLastNDays(30);
+      if (chart30Day) chart30Day.destroy();
+      const ctx30 = document.getElementById('chart-30day').getContext('2d');
+      const grad = ctx30.createLinearGradient(0, 0, 0, 190); grad.addColorStop(0, accentHex + '40'); grad.addColorStop(1, accentHex + '00');
+      chart30Day = new Chart(ctx30, {
+        type: 'line',
+        data: { labels: l30.map((x) => x.fullLabel.split(', ')[1]), datasets: [{ data: l30.map((x) => { const s = state.habits.filter((h) => isScheduledOnDate(h, x.key)); return s.length ? Math.round((s.filter((h) => isDoneOnDate(h, x.key)).length / s.length) * 100) : 0; }), borderColor: accentHex, backgroundColor: grad, borderWidth: 2, fill: true, tension: 0.35, pointRadius: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: tickColor, font: { family: 'JetBrains Mono', size: 10 } } }, x: { grid: { display: false }, ticks: { color: tickColor, maxTicksLimit: 5, font: { family: 'JetBrains Mono', size: 10 } } } } }
+      });
+
+      const dow = [0, 0, 0, 0, 0, 0, 0];
+      state.habits.forEach((h) => Object.keys(h.logs).forEach((k) => { if (isDoneOnDate(h, k)) dow[parseDateKey(k).getDay()]++; }));
+      if (chartWeekday) chartWeekday.destroy();
+      chartWeekday = new Chart(document.getElementById('chart-weekday'), {
+        type: 'bar',
+        data: { labels: WEEKDAY_NAMES, datasets: [{ data: dow, backgroundColor: accentHex, borderRadius: 5, barPercentage: 0.6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1, color: tickColor, font: { family: 'JetBrains Mono', size: 10 } }, grid: { color: gridColor } }, x: { grid: { display: false }, ticks: { color: tickColor, font: { family: 'JetBrains Mono', size: 10 } } } } }
+      });
+
+      const cc = {}; CATEGORIES.forEach((c) => { cc[c] = 0; });
+      state.habits.forEach((h) => { cc[h.category] += Object.keys(h.logs).filter((k) => isDoneOnDate(h, k)).length; });
+      const cl = Object.keys(cc).filter((c) => cc[c] > 0), cd = cl.map((c) => cc[c]);
+      if (chartCategory) chartCategory.destroy();
+      chartCategory = new Chart(document.getElementById('chart-category'), {
+        type: 'doughnut',
+        data: { labels: cl.length ? cl : ['No data yet'], datasets: [{ data: cd.length ? cd : [1], backgroundColor: cd.length ? ['#10B981', '#F97316', '#3B82F6', '#8B5CF6', '#64748B'] : [isDark ? '#252A36' : '#DFDCD2'], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { color: tickColor, boxWidth: 10, font: { size: 11 } } } } }
+      });
+    }
+
+    function renderFocusHabitOptions() {
+      const sel = document.getElementById('timer-habit-select'), prev = sel.value; sel.innerHTML = '';
+      if (!state.habits.length) sel.innerHTML = '<option value="">No habits yet</option>';
+      else {
+        state.habits.forEach((h) => { const o = document.createElement('option'); o.value = String(h.id); o.textContent = `${h.name} · ${h.category}`; sel.appendChild(o); });
+        if (prev && state.habits.some((h) => String(h.id) === prev)) sel.value = prev;
+      }
+      document.getElementById('timer-sound-btn').innerHTML = `<i data-lucide="${state.focus.soundOn ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+      document.getElementById('timer-session-summary').textContent = `${state.focus.sessions} ${state.focus.sessions === 1 ? 'session' : 'sessions'} · ${state.focus.totalMinutes} min logged`;
+      updateTimerDisplay(); refreshIcons();
+    }
+
+    function updateTimerDisplay() {
+      document.getElementById('timer-display').textContent = `${String(Math.floor(timerRemainingSec / 60)).padStart(2, '0')}:${String(timerRemainingSec % 60).padStart(2, '0')}`;
+      const r = timerDurationSec > 0 ? timerRemainingSec / timerDurationSec : 1;
+      document.getElementById('timer-ring').style.strokeDashoffset = String(502.65 * (1 - r));
+      document.getElementById('timer-start-btn').textContent = timerRunning ? 'Pause' : 'Start';
+      document.getElementById('timer-status-label').textContent = timerRunning ? 'Focusing' : (timerRemainingSec === timerDurationSec ? 'Ready' : 'Paused');
+    }
+
+    function playChime() {
+      if (!state.focus.soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const mode = state.selectedChime || 'sine';
+        const freqs = mode === 'chord' ? [523.25, 659.25, 783.99] : (mode === 'marimba' ? [440, 659.25] : [587.33]);
+        freqs.forEach((f, idx) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = mode === 'marimba' ? 'triangle' : 'sine';
+          const start = ctx.currentTime + idx * (mode === 'marimba' ? 0.12 : 0.04);
+          o.frequency.setValueAtTime(f, start);
+          g.gain.setValueAtTime(0.08, start);
+          g.gain.exponentialRampToValueAtTime(0.001, start + 0.55);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(start); o.stop(start + 0.55);
+        });
+      } catch {}
+    }
+
+    function completeFocusSession() {
+      clearInterval(timerInterval); timerInterval = null; timerRunning = false;
+      const prev = getLevelInfo(computeTotalXp()).level;
+      state.focus.sessions++; state.focus.totalMinutes += Math.max(1, Math.round(timerDurationSec / 60));
+      awardXp(15, { isHabit: false, reason: 'Focus session' }); playChime();
+      if (document.getElementById('timer-auto-log').checked) {
+        const id = Number(document.getElementById('timer-habit-select').value);
+        if (id) stepHabitCount(id, getTodayKey(), 1);
+      }
+      checkGamification(prev); saveState(); timerRemainingSec = timerDurationSec; renderFocusHabitOptions(); renderProfileSummary();
+    }
+
+    const SHOP_ITEMS = [
+      { id: 'freeze', icon: 'shield', tone: 'accent-soft', name: 'Streak Freeze', desc: 'Saves a streak if you miss a day', cost: 120, repeatable: true },
+      { id: 'boost', icon: 'zap', tone: 'amber-soft', name: '2× Token Boost', desc: 'Double tokens on all XP earned today', cost: 150, repeatable: true },
+      { id: 'theme_sage', icon: 'palette', tone: 'done-soft done-text', name: 'Sage Theme', desc: 'Unlock forest green accent palette', cost: 80, themeId: 'sage' },
+      { id: 'theme_cobalt', icon: 'palette', tone: 'xp-soft', name: 'Cobalt Theme', desc: 'Unlock electric blue accent palette', cost: 100, themeId: 'cobalt' },
+      { id: 'theme_terracotta', icon: 'palette', tone: 'amber-soft', name: 'Terracotta Theme', desc: 'Unlock warm clay accent palette', cost: 120, themeId: 'terracotta' },
+      { id: 'theme_plum', icon: 'palette', tone: 'xp-soft', name: 'Plum Theme', desc: 'Unlock deep violet accent palette', cost: 140, themeId: 'plum' },
+      { id: 'chime_chord', icon: 'music', tone: 'accent-soft', name: 'Bell Chord Chime', desc: 'Warm 3-note finish tone for Focus', cost: 90, chimeId: 'chord' }
+    ];
+
+    function buyShopItem(item) {
+      if ((state.tokens || 0) < item.cost) {
+        showToast(`Need ${item.cost - (state.tokens || 0)} more tokens`);
+        return;
+      }
+      if (item.themeId && state.unlockedThemes.includes(item.themeId)) return;
+      if (item.chimeId && state.unlockedChimes.includes(item.chimeId)) return;
+      if (item.id === 'boost' && isBoostActive()) {
+        showToast('2× Boost is already active today');
+        return;
+      }
+
+      state.tokens -= item.cost;
+      recordTx(`Bought ${item.name}`, -item.cost, 'spend');
+      if (item.id === 'freeze') {
+        state.streakFreezes = (state.streakFreezes || 0) + 1;
+        showToast('Purchased Streak Freeze');
+      } else if (item.id === 'boost') {
+        state.boostDate = getTodayKey();
+        showToast('2× Token Boost active all day!');
+      } else if (item.themeId) {
+        state.unlockedThemes.push(item.themeId);
+        state.accent = item.themeId;
+        applyAccent(item.themeId);
+        showToast(`Unlocked & equipped ${item.name}`);
+      } else if (item.chimeId) {
+        state.unlockedChimes.push(item.chimeId);
+        state.selectedChime = item.chimeId;
+        renderChimeSelect();
+        playChime();
+        showToast(`Unlocked ${item.name}`);
+      }
+      saveState();
+      renderProfileSummary();
+      renderAchievements();
+    }
+
+    function renderShop() {
+      const tokensEl = document.getElementById('wallet-tokens');
+      const freezesEl = document.getElementById('wallet-freezes');
+      const capEl = document.getElementById('wallet-daily-cap');
+      const boostPill = document.getElementById('boost-active-pill');
+      if (tokensEl) tokensEl.textContent = String(state.tokens || 0);
+      if (freezesEl) freezesEl.textContent = String(state.streakFreezes || 0);
+      if (capEl) capEl.textContent = `${getDailyXpEarned()}/${DAILY_HABIT_XP_CAP}`;
+      if (boostPill) boostPill.classList.toggle('hidden', !isBoostActive());
+
+      const shopGrid = document.getElementById('shop-grid');
+      if (shopGrid) {
+        shopGrid.innerHTML = '';
+        SHOP_ITEMS.forEach((item) => {
+          const owned = (item.themeId && state.unlockedThemes.includes(item.themeId)) ||
+                        (item.chimeId && state.unlockedChimes.includes(item.chimeId)) ||
+                        (item.id === 'boost' && isBoostActive());
+          const canAfford = (state.tokens || 0) >= item.cost;
+          const row = document.createElement('div');
+          row.className = 'surface border rounded-2xl p-3 flex items-center justify-between gap-3';
+          row.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${item.tone}">
+                <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-[13px] font-bold truncate">${item.name}</p>
+                <p class="text-[11px] ink-muted truncate">${item.desc}</p>
+              </div>
+            </div>
+          `;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          if (owned) {
+            btn.textContent = item.id === 'boost' ? 'Active' : 'Owned';
+            btn.className = 'shrink-0 px-3 py-1.5 rounded-xl done-soft done-text text-[11px] font-bold cursor-default';
+          } else {
+            btn.textContent = `${item.cost}`;
+            btn.className = `shrink-0 px-3 py-1.5 rounded-xl font-mono text-[11.5px] font-bold cursor-pointer active:scale-95 transition-transform ${
+              canAfford ? 'btn-primary' : 'surface-subtle ink-faint'
+            }`;
+            btn.addEventListener('click', () => buyShopItem(item));
+          }
+          row.appendChild(btn);
+          shopGrid.appendChild(row);
+        });
+      }
+
+      const rList = document.getElementById('custom-rewards-list');
+      if (rList) {
+        rList.innerHTML = '';
+        if (!state.customRewards.length) {
+          rList.innerHTML = '<li class="text-[12px] ink-faint">Add your first personal reward above.</li>';
+        }
+        state.customRewards.forEach((rw) => {
+          const canAfford = (state.tokens || 0) >= rw.cost;
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-2 py-2 px-3 rounded-xl surface-subtle';
+          const left = document.createElement('div');
+          left.className = 'min-w-0';
+          left.innerHTML = `<p class="text-[12.5px] font-semibold truncate">${escapeHtml(rw.name)}</p><p class="font-mono text-[10px] ink-faint">${rw.cost} tokens${rw.redeemedCount ? ` · redeemed ${rw.redeemedCount}×` : ''}</p>`;
+          const right = document.createElement('div');
+          right.className = 'flex items-center gap-1.5 shrink-0';
+          const redeemBtn = document.createElement('button');
+          redeemBtn.type = 'button';
+          redeemBtn.textContent = 'Redeem';
+          redeemBtn.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${canAfford ? 'btn-primary' : 'bg-transparent border hairline ink-faint'}`;
+          redeemBtn.addEventListener('click', () => {
+            if ((state.tokens || 0) < rw.cost) { showToast(`Need ${rw.cost - (state.tokens || 0)} more tokens`); return; }
+            state.tokens -= rw.cost;
+            rw.redeemedCount = (rw.redeemedCount || 0) + 1;
+            recordTx(`Redeemed ${rw.name}`, -rw.cost, 'spend');
+            saveState(); renderProfileSummary(); renderAchievements();
+            showToast(`Redeemed: ${rw.name}!`);
+          });
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button'; delBtn.textContent = '×';
+          delBtn.className = 'h-6 w-6 rounded text-slate-400 hover:text-rose-500 text-sm cursor-pointer';
+          delBtn.addEventListener('click', () => {
+            state.customRewards = state.customRewards.filter((x) => x.id !== rw.id);
+            saveState(); renderAchievements();
+          });
+          right.appendChild(redeemBtn); right.appendChild(delBtn);
+          li.appendChild(left); li.appendChild(right);
+          rList.appendChild(li);
+        });
+      }
+      renderStakesAndChallenges();
+      renderTxHistory();
+    }
+
+    function renderAchievements() {
+      renderShop();
+      const info = getLevelInfo(computeTotalXp());
+      document.getElementById('ach-level-badge').textContent = String(info.level);
+      document.getElementById('ach-level-title').textContent = `Level ${info.level} · ${info.rank}`;
+      document.getElementById('ach-xp-detail').textContent = `${info.xp} XP · ${info.nextLevelFloor - info.xp} to next`;
+      document.getElementById('ach-xp-bar').style.width = `${info.percent}%`;
+      document.getElementById('ach-unlocked-count').textContent = `${state.unlockedAchievements.length}/${ACHIEVEMENTS.length}`;
+      const g = document.getElementById('achievements-grid'); g.innerHTML = '';
+      ACHIEVEMENTS.forEach((a) => {
+        const [v, m] = a.progress(), u = state.unlockedAchievements.includes(a.id) || v >= m, pct = Math.min(100, Math.round((v / m) * 100));
+        const c = document.createElement('div');
+        c.className = `surface border rounded-2xl p-3.5 flex items-center gap-3 ${u ? '' : 'opacity-70'}`;
+        c.innerHTML = `<div class="h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${u ? a.tone : 'surface-subtle ink-faint'}"><i data-lucide="${a.icon}" class="w-4 h-4"></i></div><div class="min-w-0 flex-1"><div class="flex items-center justify-between gap-2"><h3 class="text-[13.5px] font-bold truncate">${a.title}</h3><span class="font-mono text-[10.5px] font-bold ${u ? 'done-text' : 'ink-faint'}">${u ? 'Done' : `${v}/${m}`}</span></div><p class="text-[11.5px] ink-muted truncate">${a.desc}</p><div class="w-full h-1.5 surface-subtle rounded-full overflow-hidden mt-2"><div class="h-full rounded-full ${u ? 'done-fill' : 'xp-fill'}" style="width:${pct}%"></div></div></div>`;
+        g.appendChild(c);
+      });
+      refreshIcons();
+    }
+
+    // Wire events
+    document.querySelectorAll('[data-view]').forEach((btn) => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+    document.getElementById('theme-toggle-btn').addEventListener('click', toggleTheme);
+    document.getElementById('settings-theme-btn').addEventListener('click', toggleTheme);
+    document.querySelectorAll('.accent-swatch').forEach((btn) => btn.addEventListener('click', () => {
+      const a = btn.dataset.accent;
+      if (!state.unlockedThemes.includes(a)) {
+        showToast('Unlock this palette in Milestones Shop');
+        switchView('achievements');
+        return;
+      }
+      state.accent = a; applyAccent(state.accent); saveState();
+    }));
+    document.querySelectorAll('.filter-tab').forEach((btn) => btn.addEventListener('click', () => { currentFilter = btn.dataset.filter; renderToday(); }));
+
+    document.getElementById('fab-add-btn').addEventListener('click', () => openHabitModal(null));
+    document.getElementById('close-habit-modal-btn').addEventListener('click', closeHabitModal);
+    document.getElementById('cancel-habit-modal-btn').addEventListener('click', closeHabitModal);
+    document.getElementById('habit-modal-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('modal-habit-name').value.trim();
+      const category = document.getElementById('modal-habit-category').value;
+      const target = Math.max(1, Math.min(100, Number(document.getElementById('modal-habit-target').value) || 1));
+      const unit = document.getElementById('modal-habit-unit').value.trim().slice(0, 16);
+      if (!name) { const err = document.getElementById('modal-error'); err.textContent = 'Enter a habit name.'; err.classList.remove('hidden'); return; }
+      const prev = getLevelInfo(computeTotalXp()).level;
+      if (modalEditingHabitId !== null) {
+        const h = state.habits.find((x) => x.id === modalEditingHabitId);
+        if (h) {
+          h.name = name; h.category = category; h.target = target; h.unit = unit; h.schedule = [...modalSchedule];
+          h.timeOfDay = document.getElementById('modal-habit-time').value;
+          h.energy = document.getElementById('modal-habit-energy').value;
+          h.context = document.getElementById('modal-habit-context').value;
+          h.requireFocus = document.getElementById('modal-habit-verified').checked;
+        }
+        showToast('Habit saved');
+      } else {
+        state.habits.push({
+          id: state.nextId++, name, category, target, unit, schedule: [...modalSchedule],
+          timeOfDay: document.getElementById('modal-habit-time').value,
+          energy: document.getElementById('modal-habit-energy').value,
+          context: document.getElementById('modal-habit-context').value,
+          requireFocus: document.getElementById('modal-habit-verified').checked,
+          createdAt: getTodayKey(),
+          logs: {}
+        });
+        showToast('Habit added');
+      }
+      checkGamification(prev); saveState(); closeHabitModal(); renderToday();
+    });
+
+    document.getElementById('cal-prev-btn').addEventListener('click', () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); });
+    document.getElementById('cal-next-btn').addEventListener('click', () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); });
+    document.getElementById('save-journal-btn').addEventListener('click', () => {
+      const note = document.getElementById('journal-note').value.trim();
+      const prev = getLevelInfo(computeTotalXp()).level;
+      const had = Boolean(state.journal[selectedDayKey] && (state.journal[selectedDayKey].note || state.journal[selectedDayKey].mood));
+      state.journal[selectedDayKey] = { mood: selectedMood, note };
+      if (!had && (note || selectedMood) && selectedDayKey === getTodayKey()) { awardXp(10, { isHabit: false, reason: 'Journal' }); } else if (!had && (note || selectedMood)) { showToast('Past entry saved · no XP'); } else showToast('Entry updated');
+      checkGamification(prev); saveState(); renderCalendar(); renderProfileSummary();
+    });
+
+    document.querySelectorAll('.timer-preset').forEach((btn) => btn.addEventListener('click', () => {
+      clearInterval(timerInterval); timerInterval = null; timerRunning = false;
+      timerDurationSec = Number(btn.dataset.minutes) * 60; timerRemainingSec = timerDurationSec; updateTimerDisplay();
+    }));
+    document.getElementById('timer-start-btn').addEventListener('click', () => {
+      if (timerRunning) { clearInterval(timerInterval); timerInterval = null; timerRunning = false; updateTimerDisplay(); return; }
+      timerRunning = true; updateTimerDisplay();
+      timerInterval = setInterval(() => { timerRemainingSec--; if (timerRemainingSec <= 0) completeFocusSession(); else updateTimerDisplay(); }, 1000);
+    });
+    document.getElementById('timer-reset-btn').addEventListener('click', () => { clearInterval(timerInterval); timerInterval = null; timerRunning = false; timerRemainingSec = timerDurationSec; updateTimerDisplay(); });
+    document.getElementById('timer-sound-btn').addEventListener('click', () => { state.focus.soundOn = !state.focus.soundOn; renderFocusHabitOptions(); saveState(); });
+
+    document.getElementById('export-btn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = `cadence-backup-${getTodayKey()}.json`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('Backup exported');
+    });
+    document.getElementById('import-btn').addEventListener('click', () => document.getElementById('import-file-input').click());
+    document.getElementById('import-file-input').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const p = JSON.parse(String(r.result));
+          if (Array.isArray(p)) { state.habits = p.map((h, i) => normalizeHabit(h, i + 1)); state.nextId = state.habits.reduce((m, h) => Math.max(m, h.id), 0) + 1; }
+          else if (p && Array.isArray(p.habits)) { state = { ...createDefaultState(), ...p, habits: p.habits.map((h, i) => normalizeHabit(h, i + 1)) }; state.nextId = state.habits.reduce((m, h) => Math.max(m, h.id), 0) + 1; }
+          else { showToast('Invalid backup file'); return; }
+          saveState(); applyAccent(state.accent); renderReminderUI(); renderChimeSelect(); renderToday(); showToast(`Imported ${state.habits.length} habits`);
+        } catch { showToast('Could not read JSON'); }
+      };
+      r.readAsText(f); e.target.value = '';
+    });
+
+    document.getElementById('open-reset-modal-btn').addEventListener('click', () => { const m = document.getElementById('reset-modal'); m.classList.remove('hidden'); m.classList.add('flex'); });
+    document.getElementById('cancel-reset-btn').addEventListener('click', () => { const m = document.getElementById('reset-modal'); m.classList.add('hidden'); m.classList.remove('flex'); });
+    document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+      state = createDefaultState(); saveState(); applyAccent(state.accent);
+      const m = document.getElementById('reset-modal'); m.classList.add('hidden'); m.classList.remove('flex');
+      applyStreakFreezes();
+    renderReminderUI();
+    renderChimeSelect(); renderChimeSelect(); switchView('today'); renderToday(); showToast('Workspace reset');
+    });
+
+    // Quiz listeners
+    document.getElementById('retake-quiz-inline-btn').addEventListener('click', () => {
+      selectedStarterKeys = new Set();
+      openQuizOverlay();
+    });
+    document.getElementById('settings-quiz-btn').addEventListener('click', () => {
+      selectedStarterKeys = new Set();
+      openQuizOverlay();
+    });
+    document.getElementById('quiz-skip-btn').addEventListener('click', () => {
+      state.quiz = { ...state.quiz, completed: true };
+      saveState();
+      closeQuizOverlay();
+      renderToday();
+    });
+    document.getElementById('quiz-back-btn').addEventListener('click', () => {
+      if (quizStep > 0) {
+        quizStep--;
+        if (quizStep < 3) selectedStarterKeys = new Set();
+        renderQuizStep();
+      }
+    });
+    document.getElementById('quiz-next-btn').addEventListener('click', () => {
+      if (quizStep < 3) {
+        quizStep++;
+        renderQuizStep();
+        return;
+      }
+      // Save quiz answers & add selected starters
+      state.quiz = {
+        completed: true,
+        focuses: [...draftQuiz.focuses],
+        timeBudget: draftQuiz.timeBudget,
+        experience: draftQuiz.experience
+      };
+      const recs = getRecommendedTasks(draftQuiz, true);
+      let addedCount = 0;
+      recs.forEach((item) => {
+        if (selectedStarterKeys.has(item.key)) {
+          state.habits.push({
+            id: state.nextId++,
+            name: item.name,
+            category: item.category,
+            target: item.target,
+            unit: item.unit,
+            schedule: [...item.schedule],
+            createdAt: getTodayKey(),
+            logs: {}
+          });
+          addedCount++;
+        }
+      });
+      saveState();
+      closeQuizOverlay();
+      switchView('today');
+      renderToday();
+      showToast(addedCount > 0 ? `Added ${addedCount} personalized ${addedCount === 1 ? 'habit' : 'habits'}` : 'Suggestions updated');
+    });
+
+    document.getElementById('custom-reward-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameIn = document.getElementById('reward-name-input');
+      const costIn = document.getElementById('reward-cost-input');
+      const name = nameIn.value.trim();
+      const cost = Math.max(20, Math.min(2000, Number(costIn.value) || 100));
+      if (!name) return;
+      state.customRewards.push({ id: state.nextRewardId++, name, cost, redeemedCount: 0 });
+      nameIn.value = '';
+      saveState(); renderAchievements();
+      showToast(`Reward added (${cost} tokens)`);
+    });
+
+    document.getElementById('reminder-toggle-btn').addEventListener('click', () => {
+      state.reminder.enabled = !state.reminder.enabled;
+      state.reminder.time = document.getElementById('reminder-time-input').value || '09:00';
+      if (state.reminder.enabled) {
+        try {
+          if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission().catch(() => {});
+          }
+        } catch {}
+        showToast(`Daily reminder set for ${state.reminder.time}`);
+      } else {
+        showToast('Daily reminder turned off');
+      }
+      saveState();
+      applyStreakFreezes();
+    renderReminderUI();
+    renderChimeSelect();
+    });
+    document.getElementById('reminder-time-input').addEventListener('change', (e) => {
+      state.reminder.time = e.target.value || '09:00';
+      state.reminder.lastFiredDate = '';
+      saveState();
+      applyStreakFreezes();
+    renderReminderUI();
+    renderChimeSelect();
+    });
+    document.getElementById('reminder-test-btn').addEventListener('click', () => fireReminder(true));
+
+    // Command Bar (#14)
+    document.getElementById('cmd-form').addEventListener('submit', (e) => {
+      e.preventDefault(); parseQuickCommand(document.getElementById('cmd-input').value);
+    });
+    document.getElementById('cmd-mic-btn').addEventListener('click', () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast('Voice input not supported in this browser'); return; }
+      const rec = new SR(); rec.lang = 'en-US';
+      rec.onresult = (ev) => {
+        const transcript = ev.results[0][0].transcript;
+        document.getElementById('cmd-input').value = transcript;
+        parseQuickCommand(transcript);
+      };
+      rec.onerror = () => showToast('Could not hear speech');
+      rec.start(); showToast('Listening...');
+    });
+
+    // Energy & Context pills (#10, #12)
+    document.querySelectorAll('.energy-pill').forEach((b) => b.addEventListener('click', () => { currentEnergy = b.dataset.energy; renderToday(); }));
+    document.querySelectorAll('.ctx-pill').forEach((b) => b.addEventListener('click', () => { currentContext = b.dataset.context; renderToday(); }));
+
+    // Guided Routine Runner (#2)
+    document.getElementById('run-routine-btn').addEventListener('click', startRoutineRunner);
+    document.getElementById('close-routine-btn').addEventListener('click', () => {
+      document.getElementById('routine-modal').classList.add('hidden');
+      document.getElementById('routine-modal').classList.remove('flex');
+    });
+    document.getElementById('routine-skip-btn').addEventListener('click', () => { routineIdx++; renderRoutineStep(); });
+    document.getElementById('routine-done-btn').addEventListener('click', () => {
+      const h = routineQueue[routineIdx];
+      if (h && h.requireFocus && !isDoneOnDate(h, getTodayKey())) {
+        document.getElementById('routine-modal').classList.add('hidden');
+        document.getElementById('routine-modal').classList.remove('flex');
+        redirectToFocusProof(h);
+        return;
+      }
+      if (h) toggleHabitDate(h.id, getTodayKey());
+      try { if (navigator.vibrate) navigator.vibrate(20); } catch {}
+      routineIdx++; renderRoutineStep();
+    });
+
+    // Squad (#7)
+    document.getElementById('squad-add-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('squad-member-input');
+      const name = inp.value.trim(); if (!name) return;
+      state.squadMembers.push({ id: `m-${Date.now()}`, name, doneToday: false });
+      inp.value = ''; saveState(); renderSquad(); showToast(`Invited ${name}`);
+    });
+    document.getElementById('squad-ping-btn').addEventListener('click', () => {
+      try { navigator.clipboard.writeText(state.squadCode); } catch {}
+      showToast(`Copied invite code: ${state.squadCode}`);
+    });
+
+    // Weekly Wrapped (#8)
+    document.getElementById('open-wrapped-btn').addEventListener('click', openWrappedModal);
+    document.getElementById('wrapped-close-btn').addEventListener('click', () => {
+      document.getElementById('wrapped-modal').classList.add('hidden');
+      document.getElementById('wrapped-modal').classList.remove('flex');
+    });
+    document.getElementById('wrapped-download-btn').addEventListener('click', downloadWrappedPng);
+
+    // Chime select & PWA guide (#11)
+    document.getElementById('settings-chime-select').addEventListener('change', (e) => {
+      const val = e.target.value;
+      if (!state.unlockedChimes.includes(val)) {
+        showToast('Unlock Bell Chord in Milestones Shop');
+        e.target.value = state.selectedChime || 'sine';
+        return;
+      }
+      state.selectedChime = val; saveState(); playChime();
+    });
+    document.getElementById('pwa-install-btn').addEventListener('click', () => {
+      showToast('Open browser Share/Menu → "Add to Home Screen"');
+    });
+
+    // Bonus XP when completing a focus-verified habit (#1)
+    const _origCompleteFocus = completeFocusSession;
+    completeFocusSession = function() {
+      const linkedId = Number(document.getElementById('timer-habit-select').value);
+      const linked = state.habits.find((h) => h.id === linkedId);
+      _origCompleteFocus();
+      if (linked && linked.requireFocus) {
+        awardXp(10, { isHabit: false, reason: 'Verified focus proof' });
+        saveState(); renderProfileSummary();
+      }
+    };
+
+    setInterval(checkDailyReminder, 30000);
+
+    applyTheme(loadTheme());
+    applyAccent(state.accent);
+    applyStreakFreezes();
+    renderReminderUI();
+    renderChimeSelect();
+    switchView('today');
+    renderToday();
+    refreshIcons();
+
+    if (!state.quiz || !state.quiz.completed) {
+      openQuizOverlay();
+    }
+  </script>
+</body>
+</html>
