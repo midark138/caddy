@@ -1,0 +1,13 @@
+# Cadence is a single, self-contained static HTML file (Tailwind, Chart.js and
+# Lucide are loaded from CDNs at runtime), so there is no framework, package
+# manager or build step. Netlify publishes the repository root as-is.
+[build]
+  publish = "."
+  command = ""
+
+# The app lives in Cadence.html and there is no index.html, so serve it at the
+# site root. Status 200 is a rewrite: the URL stays "/".
+[[redirects]]
+  from = "/"
+  to = "/Cadence.html"
+  status = 200
